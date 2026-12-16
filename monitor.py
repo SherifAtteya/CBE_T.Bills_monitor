@@ -1,7 +1,6 @@
 
-
 import requests
-from bs4 import BeautifulSoup
+import re
 
 URL = "https://www.cbe.org.eg/en/auctions/egp-t-bills"
 
@@ -13,43 +12,33 @@ def main():
     )
     response.raise_for_status()
 
-    soup = BeautifulSoup(response.text, "html.parser")
+    html = response.text
 
-    keywords = [
-        "Results",
-        "Auction Date",
-        "Accepted Bids",
-        "Submitted Bids",
-        "Weighted Avg. Yield"
+    print("HTTP STATUS:", response.status_code)
+    print("HTML SIZE:", len(html))
+
+    patterns = [
+        r"Accepted Bids",
+        r"Weighted Avg",
+        r"auction",
+        r"api/",
+        r"api\\/",
+        r"__NEXT_DATA__",
+        r"application/json",
+        r"EGT9980"
     ]
 
-    for keyword in keywords:
-        print("\n==========", keyword, "==========")
+    for pattern in patterns:
+        matches = list(re.finditer(pattern, html, re.IGNORECASE))
+        print("\nPATTERN:", pattern)
+        print("MATCHES:", len(matches))
 
-        found = soup.find_all(
-            string=lambda text: text and keyword.lower() in text.lower()
-        )
+        for match in matches[:2]:
+            start = max(0, match.start() - 300)
+            end = min(len(html), match.end() + 500)
+            print(html[start:end])
 
-        print("Matches:", len(found))
-
-        for item in found[:3]:
-            element = item.parent
-
-            for level in range(4):
-                if element is None:
-                    break
-
-                print(
-                    "LEVEL", level,
-                    "TAG:", element.name,
-                    "CLASS:", element.get("class"),
-                    "ID:", element.get("id"),
-                    "TEXT:", element.get_text(" ", strip=True)[:500]
-                )
-
-                element = element.parent
-
-    print("\nINSPECTION COMPLETED")
+    print("\nSOURCE INSPECTION COMPLETED")
 
 if __name__ == "__main__":
     main()
