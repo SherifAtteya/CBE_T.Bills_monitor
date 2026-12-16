@@ -1,6 +1,7 @@
 
-
 import os
+import json
+from datetime import datetime
 from google import genai
 
 CBE_URL = "https://www.cbe.org.eg/en/auctions/egp-t-bills"
@@ -15,13 +16,10 @@ def main():
 
     prompt = f"""
 Read the latest published EGP Treasury Bills auction results
-from this official Central Bank of Egypt URL:
-
+from this official URL:
 {CBE_URL}
 
-Return ONLY valid JSON. No Markdown and no explanations.
-
-Use exactly this structure:
+Return ONLY valid JSON with this structure:
 
 {{
   "page_accessed": true,
@@ -49,18 +47,12 @@ Use exactly this structure:
   ]
 }}
 
-Rules:
-- Include all available published tenors.
-- Use numeric values, not formatted strings.
-- Do not invent or estimate any figures.
-- Use the latest published auction results, not future announcements.
-- If the page cannot be accessed, return page_accessed as false
-  and auctions as an empty array.
-- Do not include historical auctions unless they are the latest
-  published results.
+Include all available latest published tenors.
+Do not invent numbers.
+If access fails, page_accessed must be false and auctions empty.
 """
 
-    print("Requesting structured auction data...")
+    print("Requesting auction data from Gemini...")
 
     response = client.interactions.create(
         model="gemini-3.5-flash-lite",
@@ -69,10 +61,73 @@ Rules:
         store=False
     )
 
-    print("\n========== STRUCTURED GEMINI DATA ==========")
-    print(response.output_text or "No output returned.")
+    if response.status != "completed":
+        raise RuntimeError("Gemini interaction did not complete.")
 
-    print("\nINTERACTION STATUS:", response.status)
+    raw = response.output_text or ""
+    data = json.loads(raw.strip())
+
+    if data.get("page_accessed") is not True:
+        raise RuntimeError("CBE page was not accessed.")
+
+    auctions = data.get("auctions")
+
+    if not isinstance(auctions, list) or not auctions:
+        raise RuntimeError("No auction results returned.")
+
+    seen_tenors = set()
+
+    for auction in auctions:
+        tenor = auction["tenor_days"]
+
+        if not isinstance(tenor, int) or tenor <= 0:
+            raise ValueError("Invalid tenor.")
+
+        if tenor in seen_tenors:
+            raise ValueError(f"Duplicate tenor: {tenor}")
+
+        seen_tenors.add(tenor)
+
+        datetime.strptime(auction["auction_date"], "%d/%m/%Y")
+
+        for section in ("submitted", "accepted"):
+            values = auction[section]
+
+            required = [
+                "nominal_value_egp",
+                "number_of_bids",
+                "min_yield",
+                "max_yield",
+                "weighted_avg_yield"
+            ]
+
+            for field in required:
+                value = values[field]
+
+                if not isinstance(value, (int, float)) or isinstance(value, bool):
+                    raise ValueError(f"Invalid {field} for tenor {tenor}")
+
+                if value < 0:
+                    raise ValueError(f"Negative {field} for tenor {tenor}")
+
+            if values["number_of_bids"] <= 0:
+                raise ValueError("Invalid number of bids.")
+
+            if values["min_yield"] > values["max_yield"]:
+                raise ValueError("Minimum yield exceeds maximum yield.")
+
+    print("\nSUCCESS: Auction data passed validation.")
+    print("Page updated:", data.get("page_last_updated"))
+    print("Number of tenors:", len(auctions))
+
+    for auction in sorted(auctions, key=lambda x: x["tenor_days"]):
+        print(
+            f'{auction["tenor_days"]} Days | '
+            f'Date: {auction["auction_date"]} | '
+            f'Accepted Avg: {auction["accepted"]["weighted_avg_yield"]}%'
+        )
+
+    print("\nVALIDATION COMPLETED")
 
 if __name__ == "__main__":
     main()
