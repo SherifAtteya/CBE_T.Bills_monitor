@@ -1,4 +1,5 @@
 
+
 import os
 from google import genai
 
@@ -10,55 +11,68 @@ def main():
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is missing.")
 
-    print("Connecting to Gemini...")
-
     client = genai.Client(api_key=api_key)
 
     prompt = f"""
-    Read this exact Central Bank of Egypt page:
-    {CBE_URL}
+Read the latest published EGP Treasury Bills auction results
+from this official Central Bank of Egypt URL:
 
-    Retrieve the latest published EGP Treasury Bills auction results.
+{CBE_URL}
 
-    Extract for each tenor:
-    - Auction Date
-    - Tenor in days
-    - Submitted Bids:
-      Nominal Value, Number of Bids, Min Yield,
-      Max Yield, Weighted Average Yield
-    - Accepted Bids:
-      Nominal Value, Number of Bids, Min Yield,
-      Max Yield, Weighted Average Yield
+Return ONLY valid JSON. No Markdown and no explanations.
 
-    Also provide the page last updated date if available.
+Use exactly this structure:
 
-    Rules:
-    1. Use the actual page content, not guessed information.
-    2. Do not invent or estimate any figures.
-    3. If the page cannot be accessed, write:
-       PAGE NOT ACCESSED.
-    4. Include the source URL.
-    5. Clearly identify the auction dates.
-    """
+{{
+  "page_accessed": true,
+  "source_url": "{CBE_URL}",
+  "page_last_updated": "DD Mon YYYY",
+  "auctions": [
+    {{
+      "auction_date": "DD/MM/YYYY",
+      "tenor_days": 91,
+      "submitted": {{
+        "nominal_value_egp": 0,
+        "number_of_bids": 0,
+        "min_yield": 0,
+        "max_yield": 0,
+        "weighted_avg_yield": 0
+      }},
+      "accepted": {{
+        "nominal_value_egp": 0,
+        "number_of_bids": 0,
+        "min_yield": 0,
+        "max_yield": 0,
+        "weighted_avg_yield": 0
+      }}
+    }}
+  ]
+}}
 
-    print("Sending request through Gemini Interactions API...")
+Rules:
+- Include all available published tenors.
+- Use numeric values, not formatted strings.
+- Do not invent or estimate any figures.
+- Use the latest published auction results, not future announcements.
+- If the page cannot be accessed, return page_accessed as false
+  and auctions as an empty array.
+- Do not include historical auctions unless they are the latest
+  published results.
+"""
 
-    interaction = client.interactions.create(
+    print("Requesting structured auction data...")
+
+    response = client.interactions.create(
         model="gemini-3.5-flash-lite",
         input=prompt,
-        tools=[
-            {"type": "url_context"}
-        ],
+        tools=[{"type": "url_context"}],
         store=False
     )
 
-    print("\n========== GEMINI RESPONSE ==========")
-    print(interaction.output_text or "No text returned.")
+    print("\n========== STRUCTURED GEMINI DATA ==========")
+    print(response.output_text or "No output returned.")
 
-    print("\n========== INTERACTION STATUS ==========")
-    print(interaction.status)
-
-    print("\nGEMINI TEST COMPLETED")
+    print("\nINTERACTION STATUS:", response.status)
 
 if __name__ == "__main__":
     main()
