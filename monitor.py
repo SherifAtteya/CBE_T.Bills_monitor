@@ -1,5 +1,4 @@
 
-
 import os
 from google import genai
 
@@ -16,48 +15,48 @@ def main():
     client = genai.Client(api_key=api_key)
 
     prompt = f"""
-    Open and read this exact official Central Bank of Egypt page:
+    Read this exact Central Bank of Egypt page:
     {CBE_URL}
 
-    I need the latest published EGP Treasury Bills auction results.
+    Retrieve the latest published EGP Treasury Bills auction results.
 
-    Extract:
+    Extract for each tenor:
     - Auction Date
-    - Tenor (days)
-    - Submitted Bids: Nominal Value, Number of Bids,
-      Min Yield, Max Yield, Weighted Average Yield
-    - Accepted Bids: Nominal Value, Number of Bids,
-      Min Yield, Max Yield, Weighted Average Yield
+    - Tenor in days
+    - Submitted Bids:
+      Nominal Value, Number of Bids, Min Yield,
+      Max Yield, Weighted Average Yield
+    - Accepted Bids:
+      Nominal Value, Number of Bids, Min Yield,
+      Max Yield, Weighted Average Yield
 
-    Important:
-    1. Use only information actually retrieved from the URL.
-    2. Do not invent or estimate any numbers.
-    3. Include the page's last updated date if available.
-    4. If you cannot access the page or retrieve its results,
-       say clearly: PAGE NOT ACCESSED.
-    5. Report the retrieved source URL.
+    Also provide the page last updated date if available.
+
+    Rules:
+    1. Use the actual page content, not guessed information.
+    2. Do not invent or estimate any figures.
+    3. If the page cannot be accessed, write:
+       PAGE NOT ACCESSED.
+    4. Include the source URL.
+    5. Clearly identify the auction dates.
     """
 
-    print("Sending URL to Gemini...")
+    print("Sending request through Gemini Interactions API...")
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config={
-            "tools": [{"url_context": {}}]
-        }
+    interaction = client.interactions.create(
+        model="gemini-3.5-flash-lite",
+        input=prompt,
+        tools=[
+            {"type": "url_context"}
+        ],
+        store=False
     )
 
     print("\n========== GEMINI RESPONSE ==========")
-    print(response.text or "No text returned.")
+    print(interaction.output_text or "No text returned.")
 
-    print("\n========== URL RETRIEVAL METADATA ==========")
-
-    if response.candidates:
-        metadata = response.candidates[0].url_context_metadata
-        print(metadata)
-    else:
-        print("No candidate metadata.")
+    print("\n========== INTERACTION STATUS ==========")
+    print(interaction.status)
 
     print("\nGEMINI TEST COMPLETED")
 
