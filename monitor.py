@@ -5,6 +5,8 @@ from datetime import datetime
 from google import genai
 
 CBE_URL = "https://www.cbe.org.eg/en/auctions/egp-t-bills"
+STATE_FILE = "last_result.json"
+
 
 def main():
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -116,9 +118,14 @@ If access fails, page_accessed must be false and auctions empty.
             if values["min_yield"] > values["max_yield"]:
                 raise ValueError("Minimum yield exceeds maximum yield.")
 
+    # Save validated results
+    with open(STATE_FILE, "w", encoding="utf-8") as file:
+        json.dump(data, file, ensure_ascii=False, indent=2)
+
     print("\nSUCCESS: Auction data passed validation.")
     print("Page updated:", data.get("page_last_updated"))
     print("Number of tenors:", len(auctions))
+    print("Saved monitoring state:", STATE_FILE)
 
     for auction in sorted(auctions, key=lambda x: x["tenor_days"]):
         print(
@@ -127,7 +134,8 @@ If access fails, page_accessed must be false and auctions empty.
             f'Accepted Avg: {auction["accepted"]["weighted_avg_yield"]}%'
         )
 
-    print("\nVALIDATION COMPLETED")
+    print("\nVALIDATION AND SAVE COMPLETED")
+
 
 if __name__ == "__main__":
     main()
