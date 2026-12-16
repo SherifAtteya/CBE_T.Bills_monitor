@@ -1,37 +1,33 @@
-def announcement_match(a, b):
-    isin_a = a.get("isin")
-    isin_b = b.get("isin")
+def merge_record_list(existing, incoming, matcher, normalizer):
+    output = []
 
-    if not isin_a or not isin_b or isin_a != isin_b:
-        return False
+    def add_or_merge(item):
+        if not isinstance(item, dict):
+            return
 
-    round_a = a.get("auction_round_date")
-    round_b = b.get("auction_round_date")
+        new_record = normalizer(item)
 
-    # If both auction rounds are known, they must be identical.
-    if round_a and round_b:
-        return round_a == round_b
+        matched_index = None
 
-    issue_a = a.get("issue_date")
-    issue_b = b.get("issue_date")
+        for index, old_record in enumerate(output):
+            if matcher(old_record, new_record):
+                matched_index = index
+                break
 
-    maturity_a = a.get("maturity_date")
-    maturity_b = b.get("maturity_date")
+        if matched_index is None:
+            output.append(new_record)
+        else:
+            output[matched_index] = merge_fields(
+                output[matched_index],
+                new_record,
+            )
 
-    # Never merge records with conflicting known issue dates.
-    if issue_a and issue_b and issue_a != issue_b:
-        return False
+    # First deduplicate existing saved records.
+    for item in existing or []:
+        add_or_merge(item)
 
-    # Never merge records with conflicting known maturity dates.
-    if maturity_a and maturity_b and maturity_a != maturity_b:
-        return False
+    # Then merge newly extracted records.
+    for item in incoming or []:
+        add_or_merge(item)
 
-    # If issue dates match, this is the same announcement.
-    if issue_a and issue_b and issue_a == issue_b:
-        return True
-
-    # If issue date is missing, matching maturity can help identify it.
-    if maturity_a and maturity_b and maturity_a == maturity_b:
-        return True
-
-    return False
+    return output
