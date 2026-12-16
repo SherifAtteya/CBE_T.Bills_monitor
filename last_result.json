@@ -1,79 +1,402 @@
 {
   "page_accessed": true,
-  "source_url": "https://www.cbe.org.eg/en/auctions/egp-t-bills",
-  "page_last_updated": "16 Dec 2026",
-  "auctions": [
-    {
-      "auction_date": "10/12/2026",
-      "tenor_days": 364,
-      "submitted": {
-        "nominal_value_egp": 144717675000,
-        "number_of_bids": 1056,
-        "min_yield": 25.109,
-        "max_yield": 28.501,
-        "weighted_avg_yield": 26.797
-      },
-      "accepted": {
-        "nominal_value_egp": 73189200000,
-        "number_of_bids": 996,
-        "min_yield": 25.109,
-        "max_yield": 26.49,
-        "weighted_avg_yield": 26.436
-      }
+  "checked_at": "2026-12-16T23:07:09.926378+00:00",
+  "sources": {
+    "t_bills": {
+      "source_accessed": true,
+      "page_last_updated": "16 Dec 2026",
+      "announcements": [
+        {
+          "isin": "EGT9980M6R15",
+          "tenor": 182,
+          "tenor_unit": "days",
+          "announced_amount_mio": "50000",
+          "issue_date": "22/12/2026",
+          "maturity_date": "22/06/2027",
+          "submission_deadline": "Thursday, 17/12/2026",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "benchmark": null,
+          "indicative_spread": null
+        },
+        {
+          "isin": "EGT9980LCR16",
+          "tenor": 364,
+          "tenor_unit": "days",
+          "announced_amount_mio": "90000",
+          "issue_date": "22/12/2026",
+          "maturity_date": "21/12/2027",
+          "submission_deadline": "Thursday, 17/12/2026",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "benchmark": null,
+          "indicative_spread": null
+        },
+        {
+          "isin": "EGT9980N3R16",
+          "tenor": 91,
+          "tenor_unit": "days",
+          "announced_amount_mio": "60000",
+          "issue_date": "22/12/2026",
+          "maturity_date": "23/03/2027",
+          "submission_deadline": "Sunday, 20/12/2026",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "benchmark": null,
+          "indicative_spread": null
+        },
+        {
+          "isin": "EGT9980L9R14",
+          "tenor": 273,
+          "tenor_unit": "days",
+          "announced_amount_mio": "90000",
+          "issue_date": "22/12/2026",
+          "maturity_date": "21/09/2027",
+          "submission_deadline": "Sunday, 20/12/2026",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "benchmark": null,
+          "indicative_spread": null
+        }
+      ],
+      "results": [
+        {
+          "isin": "EGT9980ECR15",
+          "auction_date": "10/12/2026",
+          "issue_date": "15/12/2026",
+          "maturity_date": "14/12/2027",
+          "tenor": 364,
+          "tenor_unit": "days",
+          "required_amount_mio": "90000",
+          "submitted_amount_mio": "144717.675",
+          "submitted_number_of_bids": 1056,
+          "submitted_min_yield": "25.109",
+          "submitted_max_yield": "28.501",
+          "submitted_weighted_avg_yield": "26.797",
+          "accepted_amount_mio": "73189.2",
+          "accepted_number_of_bids": 996,
+          "accepted_min_yield": "25.109",
+          "accepted_max_yield": "26.49",
+          "accepted_weighted_avg_yield": "26.436",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "benchmark_at_issuance": null,
+          "spread": null,
+          "return_rate": null
+        },
+        {
+          "isin": "EGT9980F6R19",
+          "auction_date": "10/12/2026",
+          "issue_date": "15/12/2026",
+          "maturity_date": "15/06/2027",
+          "tenor": 182,
+          "tenor_unit": "days",
+          "required_amount_mio": "70000",
+          "submitted_amount_mio": "147222.15",
+          "submitted_number_of_bids": 1191,
+          "submitted_min_yield": "25",
+          "submitted_max_yield": "29.999",
+          "submitted_weighted_avg_yield": "26.488",
+          "accepted_amount_mio": "77432.625",
+          "accepted_number_of_bids": 1099,
+          "accepted_min_yield": "25",
+          "accepted_max_yield": "25.799",
+          "accepted_weighted_avg_yield": "25.719",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "benchmark_at_issuance": null,
+          "spread": null,
+          "return_rate": null
+        },
+        {
+          "isin": "EGT9980G3R10",
+          "auction_date": "13/12/2026",
+          "issue_date": "15/12/2026",
+          "maturity_date": "16/03/2027",
+          "tenor": 91,
+          "tenor_unit": "days",
+          "required_amount_mio": "60000",
+          "submitted_amount_mio": "140807.375",
+          "submitted_number_of_bids": 2667,
+          "submitted_min_yield": "24.9",
+          "submitted_max_yield": "30",
+          "submitted_weighted_avg_yield": "25.588",
+          "accepted_amount_mio": "71152.975",
+          "accepted_number_of_bids": 2560,
+          "accepted_min_yield": "24.9",
+          "accepted_max_yield": "25.189",
+          "accepted_weighted_avg_yield": "25.123",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "benchmark_at_issuance": null,
+          "spread": null,
+          "return_rate": null
+        },
+        {
+          "isin": "EGT9980E9R19",
+          "auction_date": "13/12/2026",
+          "issue_date": "15/12/2026",
+          "maturity_date": "14/09/2027",
+          "tenor": 273,
+          "tenor_unit": "days",
+          "required_amount_mio": "90000",
+          "submitted_amount_mio": "151803.15",
+          "submitted_number_of_bids": 487,
+          "submitted_min_yield": "26.1",
+          "submitted_max_yield": "30",
+          "submitted_weighted_avg_yield": "26.873",
+          "accepted_amount_mio": "74418.15",
+          "accepted_number_of_bids": 402,
+          "accepted_min_yield": "26.1",
+          "accepted_max_yield": "26.339",
+          "accepted_weighted_avg_yield": "26.285",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "benchmark_at_issuance": null,
+          "spread": null,
+          "return_rate": null
+        }
+      ]
     },
-    {
-      "auction_date": "10/12/2026",
-      "tenor_days": 182,
-      "submitted": {
-        "nominal_value_egp": 147222150000,
-        "number_of_bids": 1191,
-        "min_yield": 25.0,
-        "max_yield": 29.999,
-        "weighted_avg_yield": 26.488
-      },
-      "accepted": {
-        "nominal_value_egp": 77432625000,
-        "number_of_bids": 1099,
-        "min_yield": 25.0,
-        "max_yield": 25.799,
-        "weighted_avg_yield": 25.719
-      }
+    "bonds_fixed": {
+      "source_accessed": true,
+      "page_last_updated": "14 Dec 2026",
+      "announcements": [
+        {
+          "isin": "EGBGR07281F1",
+          "tenor": 1.5,
+          "tenor_unit": "years",
+          "announced_amount_mio": "2000",
+          "issue_date": "15/12/2026",
+          "maturity_date": "20/04/2028",
+          "submission_deadline": "Monday, 14/12/2026",
+          "coupon_rate": "24.429",
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "benchmark": null,
+          "indicative_spread": null
+        },
+        {
+          "isin": "EGBGR07431F2",
+          "tenor": 3,
+          "tenor_unit": "years",
+          "announced_amount_mio": "20000",
+          "issue_date": "15/12/2026",
+          "maturity_date": "15/12/2029",
+          "submission_deadline": "Monday, 14/12/2026",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "benchmark": null,
+          "indicative_spread": null
+        }
+      ],
+      "results": [
+        {
+          "isin": "EGBGR07431F2",
+          "auction_date": "14/12/2026",
+          "issue_date": "15/12/2026",
+          "maturity_date": "15/12/2029",
+          "tenor": 3,
+          "tenor_unit": "years",
+          "required_amount_mio": "20000",
+          "submitted_amount_mio": "27973.141",
+          "submitted_number_of_bids": 22,
+          "submitted_min_yield": "24.74",
+          "submitted_max_yield": "30",
+          "submitted_weighted_avg_yield": "25.232",
+          "accepted_amount_mio": "21665.141",
+          "accepted_number_of_bids": 11,
+          "accepted_min_yield": "24.74",
+          "accepted_max_yield": "24.80",
+          "accepted_weighted_avg_yield": "24.788",
+          "coupon_rate": "24.788",
+          "coupon_at_issuance": null,
+          "benchmark_at_issuance": null,
+          "spread": null,
+          "return_rate": null
+        }
+      ]
     },
-    {
-      "auction_date": "13/12/2026",
-      "tenor_days": 91,
-      "submitted": {
-        "nominal_value_egp": 140807375000,
-        "number_of_bids": 2667,
-        "min_yield": 24.9,
-        "max_yield": 30.0,
-        "weighted_avg_yield": 25.588
-      },
-      "accepted": {
-        "nominal_value_egp": 71152975000,
-        "number_of_bids": 2560,
-        "min_yield": 24.9,
-        "max_yield": 25.189,
-        "weighted_avg_yield": 25.123
-      }
+    "bonds_frn": {
+      "source_accessed": true,
+      "page_last_updated": "16 Dec 2026",
+      "announcements": [
+        {
+          "isin": "EGBGR07441V8",
+          "tenor": 1.5,
+          "tenor_unit": "years",
+          "announced_amount_mio": "5000",
+          "issue_date": "22/12/2026",
+          "maturity_date": "22/06/2028",
+          "submission_deadline": "Monday, 21/12/2026",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "benchmark": "6M T-Bills Max rate",
+          "indicative_spread": "0.5"
+        }
+      ],
+      "results": [
+        {
+          "isin": "EGBGR07421V0",
+          "auction_date": "14/12/2026",
+          "issue_date": "15/12/2026",
+          "maturity_date": "15/06/2028",
+          "tenor": 1.5,
+          "tenor_unit": "years",
+          "required_amount_mio": "5000",
+          "submitted_amount_mio": "4807.25",
+          "submitted_number_of_bids": 7,
+          "submitted_min_yield": "26.29",
+          "submitted_max_yield": "29.299",
+          "submitted_weighted_avg_yield": "27.2957",
+          "accepted_amount_mio": "1830",
+          "accepted_number_of_bids": 2,
+          "accepted_min_yield": "26.29",
+          "accepted_max_yield": "26.29",
+          "accepted_weighted_avg_yield": "26.29",
+          "coupon_rate": null,
+          "coupon_at_issuance": "26.29",
+          "benchmark_at_issuance": "25.799",
+          "spread": "0.491",
+          "return_rate": null
+        },
+        {
+          "isin": "EGBGR07371V7",
+          "auction_date": "14/12/2026",
+          "issue_date": "15/12/2026",
+          "maturity_date": "17/11/2031",
+          "tenor": 5,
+          "tenor_unit": "years",
+          "required_amount_mio": "2000",
+          "submitted_amount_mio": "3665.65",
+          "submitted_number_of_bids": 10,
+          "submitted_min_yield": "26.195",
+          "submitted_max_yield": "30",
+          "submitted_weighted_avg_yield": "26.9776",
+          "accepted_amount_mio": "1664.95",
+          "accepted_number_of_bids": 4,
+          "accepted_min_yield": "26.195",
+          "accepted_max_yield": "26.25",
+          "accepted_weighted_avg_yield": "26.2448",
+          "coupon_rate": null,
+          "coupon_at_issuance": "26.2",
+          "benchmark_at_issuance": "20.5",
+          "spread": "0.46",
+          "return_rate": null
+        }
+      ]
     },
-    {
-      "auction_date": "13/12/2026",
-      "tenor_days": 273,
-      "submitted": {
-        "nominal_value_egp": 151803150000,
-        "number_of_bids": 487,
-        "min_yield": 26.1,
-        "max_yield": 30.0,
-        "weighted_avg_yield": 26.873
-      },
-      "accepted": {
-        "nominal_value_egp": 74418150000,
-        "number_of_bids": 402,
-        "min_yield": 26.1,
-        "max_yield": 26.339,
-        "weighted_avg_yield": 26.285
-      }
+    "bonds_zero": {
+      "source_accessed": true,
+      "page_last_updated": "25 Mar 2026",
+      "announcements": [
+        {
+          "isin": "EGBGR06721Z5",
+          "tenor": 674,
+          "tenor_unit": "days",
+          "announced_amount_mio": "8000",
+          "issue_date": "31/03/2026",
+          "maturity_date": "03/02/2028",
+          "submission_deadline": "Monday, 30/03/2026",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "benchmark": null,
+          "indicative_spread": null
+        }
+      ],
+      "results": [
+        {
+          "isin": "EGBGR06721Z5",
+          "auction_date": "16/03/2026",
+          "issue_date": "17/03/2026",
+          "maturity_date": "03/02/2028",
+          "tenor": 688,
+          "tenor_unit": "days",
+          "required_amount_mio": "7000",
+          "submitted_amount_mio": "3819",
+          "submitted_number_of_bids": 7,
+          "submitted_min_yield": "23.000",
+          "submitted_max_yield": "28.001",
+          "submitted_weighted_avg_yield": "24.908",
+          "accepted_amount_mio": "450",
+          "accepted_number_of_bids": 3,
+          "accepted_min_yield": "23.000",
+          "accepted_max_yield": "23.100",
+          "accepted_weighted_avg_yield": "23.050",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "benchmark_at_issuance": null,
+          "spread": null,
+          "return_rate": null
+        }
+      ]
+    },
+    "sukuk_fixed": {
+      "source_accessed": true,
+      "page_last_updated": "04 Nov 2026",
+      "announcements": [
+        {
+          "isin": "EGKGU00111F1",
+          "tenor": 3,
+          "tenor_unit": "years",
+          "announced_amount_mio": "1000",
+          "issue_date": "10/11/2026",
+          "maturity_date": "10/11/2029",
+          "submission_deadline": "Monday, 09/11/2026",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "benchmark": null,
+          "indicative_spread": null
+        }
+      ],
+      "results": [
+        {
+          "isin": "EGKGU00081F6",
+          "auction_date": "22/06/2026",
+          "issue_date": "23/06/2026",
+          "maturity_date": "16/06/2029",
+          "tenor": 3,
+          "tenor_unit": "years",
+          "required_amount_mio": "1500",
+          "submitted_amount_mio": "1817",
+          "submitted_number_of_bids": 6,
+          "submitted_min_yield": "23.100",
+          "submitted_max_yield": "28.00",
+          "submitted_weighted_avg_yield": "23.698",
+          "accepted_amount_mio": "1200",
+          "accepted_number_of_bids": 3,
+          "accepted_min_yield": "23.100",
+          "accepted_max_yield": "23.100",
+          "accepted_weighted_avg_yield": "23.100",
+          "coupon_rate": null,
+          "coupon_at_issuance": null,
+          "benchmark_at_issuance": null,
+          "spread": null,
+          "return_rate": "22.983"
+        }
+      ]
+    },
+    "sukuk_floating": {
+      "source_accessed": true,
+      "page_last_updated": "28 Sep 2025",
+      "announcements": [],
+      "results": []
     }
-  ]
+  },
+  "source_urls": {
+    "t_bills": "https://www.cbe.org.eg/en/auctions/egp-t-bills",
+    "bonds_fixed": "https://www.cbe.org.eg/en/auctions/egp-t-bonds-fixed-coupon",
+    "bonds_frn": "https://www.cbe.org.eg/en/auctions/egp-t-bonds-frn",
+    "bonds_zero": "https://www.cbe.org.eg/en/auctions/egp-t-bonds-zero-coupon",
+    "sukuk_fixed": "https://www.cbe.org.eg/en/auctions/egp-fixed-sukuk",
+    "sukuk_floating": "https://www.cbe.org.eg/en/auctions/egp-floating-sukuk"
+  }
 }
