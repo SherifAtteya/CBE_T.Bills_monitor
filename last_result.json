@@ -1,0 +1,79 @@
+{
+  "page_accessed": true,
+  "source_url": "https://www.cbe.org.eg/en/auctions/egp-t-bills",
+  "page_last_updated": "16 Dec 2026",
+  "auctions": [
+    {
+      "auction_date": "10/12/2026",
+      "tenor_days": 364,
+      "submitted": {
+        "nominal_value_egp": 144717675000,
+        "number_of_bids": 1056,
+        "min_yield": 25.109,
+        "max_yield": 28.501,
+        "weighted_avg_yield": 26.797
+      },
+      "accepted": {
+        "nominal_value_egp": 73189200000,
+        "number_of_bids": 996,
+        "min_yield": 25.109,
+        "max_yield": 26.49,
+        "weighted_avg_yield": 26.436
+      }
+    },
+    {
+      "auction_date": "10/12/2026",
+      "tenor_days": 182,
+      "submitted": {
+        "nominal_value_egp": 147222150000,
+        "number_of_bids": 1191,
+        "min_yield": 25.0,
+        "max_yield": 29.999,
+        "weighted_avg_yield": 26.488
+      },
+      "accepted": {
+        "nominal_value_egp": 77432625000,
+        "number_of_bids": 1099,
+        "min_yield": 25.0,
+        "max_yield": 25.799,
+        "weighted_avg_yield": 25.719
+      }
+    },
+    {
+      "auction_date": "13/12/2026",
+      "tenor_days": 91,
+      "submitted": {
+        "nominal_value_egp": 140807375000,
+        "number_of_bids": 2667,
+        "min_yield": 24.9,
+        "max_yield": 30.0,
+        "weighted_avg_yield": 25.588
+      },
+      "accepted": {
+        "nominal_value_egp": 71152975000,
+        "number_of_bids": 2560,
+        "min_yield": 24.9,
+        "max_yield": 25.189,
+        "weighted_avg_yield": 25.123
+      }
+    },
+    {
+      "auction_date": "13/12/2026",
+      "tenor_days": 273,
+      "submitted": {
+        "nominal_value_egp": 151803150000,
+        "number_of_bids": 487,
+        "min_yield": 26.1,
+        "max_yield": 30.0,
+        "weighted_avg_yield": 26.873
+      },
+      "accepted": {
+        "nominal_value_egp": 74418150000,
+        "number_of_bids": 402,
+        "min_yield": 26.1,
+        "max_yield": 26.339,
+        "weighted_avg_yield": 26.285
+      }
+    }
+  ]
+}
