@@ -1,11 +1,16 @@
 
-
 import os
 import json
-import re
+import hashlib
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from google import genai
 
+# =========================================================
+# CONFIGURATION
+# =========================================================
+
+MODEL = "gemini-3.5-flash-lite"
 STATE_FILE = "last_result.json"
 
 SOURCES = {
@@ -14,154 +19,525 @@ SOURCES = {
     "bonds_frn": "https://www.cbe.org.eg/en/auctions/egp-t-bonds-frn",
     "bonds_zero": "https://www.cbe.org.eg/en/auctions/egp-t-bonds-zero-coupon",
     "sukuk_fixed": "https://www.cbe.org.eg/en/auctions/egp-fixed-sukuk",
-    "sukuk_floating": "https://www.cbe.org.eg/en/auctions/egp-floating-sukuk"
+    "sukuk_floating": "https://www.cbe.org.eg/en/auctions/egp-floating-sukuk",
 }
 
 REOPENING_PRODUCTS = {
-    "t_bills",
     "bonds_fixed",
     "bonds_frn",
     "bonds_zero",
     "sukuk_fixed",
-    "sukuk_floating"
+    "sukuk_floating",
 }
+
+# =========================================================
+# HELPERS
+# =========================================================
+
+def now_utc():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def clean_text(value):
+    if value is None:
+        return None
+    if isinstance(value, str):
+        value = value.strip()
+        return value if value else None
+    return value
+
+
+def number_value(value):
+    """Convert numbers such as '1,056.750' safely."""
+    if value is None or value == "":
+        return None
+
+    if isinstance(value, (int, float, Decimal)):
+        try:
+            return Decimal(str(value))
+        except InvalidOperation:
+            return None
+
+    text = str(value).strip()
+    text = text.replace(",", "").replace("%", "").replace(" ", "")
+
+    if not text or text.lower() in {"null", "none", "n/a", "-"}:
+        return None
+
+    try:
+        return Decimal(text)
+    except InvalidOperation:
+        return None
+
+
+def number_is_zero(value):
+    parsed = number_value(value)
+    return parsed == 0 if parsed is not None else False
 
 
 def normalize_date(value):
     if not value:
         return None
 
-    value = str(value).strip()
+    text = str(value).strip()
 
-    for fmt in ("%d/%m/%Y", "%Y-%m-%d"):
+    formats = (
+        "%d/%m/%Y",
+        "%d-%m-%Y",
+        "%Y-%m-%d",
+        "%d %B %Y",
+        "%d %b %Y",
+    )
+
+    for fmt in formats:
         try:
-            return datetime.strptime(value, fmt).date().isoformat()
-        except ValueError:
-            pass
-
-    # Handles dates such as "Thursday, 17/12/2026"
-    match = re.search(r"(\d{1,2}/\d{1,2}/\d{4})", value)
-
-    if match:
-        try:
-            return datetime.strptime(
-                match.group(1), "%d/%m/%Y"
-            ).date().isoformat()
+            return datetime.strptime(text, fmt).date().isoformat()
         except ValueError:
             pass
 
     return None
 
 
+def stable_id(data):
+    raw = json.dumps(
+        data,
+        sort_keys=True,
+        ensure_ascii=False,
+        default=str
+    )
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def normalize_record(record):
+    if not isinstance(record, dict):
+        return {}
+
+    result = dict(record)
+
+    date_fields = [
+        "auction_date",
+        "submission_deadline",
+        "issue_date",
+        "maturity_date",
+    ]
+
+    for field in date_fields:
+        result[field] = normalize_date(result.get(field))
+
+    if result.get("isin"):
+        result["isin"] = str(result["isin"]).strip().upper()
+
+    return result
+
+
 def is_zero_result(result):
-    numeric_fields = [
-        "required_amount_mio",
-        "submitted_amount_mio",
-        "submitted_number_of_bids",
-        "accepted_amount_mio",
-        "accepted_number_of_bids"
+    """
+    A result is considered zero only when at least one
+    relevant numeric field exists and all available
+    relevant numeric fields are zero.
+    """
+    fields = [
+        "submitted_amount",
+        "accepted_amount",
+        "number_of_bids",
+        "accepted_bids",
     ]
 
     values = []
 
-    for field in numeric_fields:
-        value = result.get(field)
-
+    for field in fields:
+        value = number_value(result.get(field))
         if value is not None:
-            try:
-                values.append(float(value))
-            except (ValueError, TypeError):
-                pass
+            values.append(value)
 
     return bool(values) and all(value == 0 for value in values)
 
 
-def analyze_source(source_name, source):
-    announcements = source.get("announcements", [])
-    results = source.get("results", [])
+# =========================================================
+# GEMINI EXTRACTION
+# =========================================================
 
-    analyzed = []
+def build_prompt(product, url):
+    return f"""
+You are extracting official Egyptian Central Bank auction data.
+
+PRODUCT: {product}
+OFFICIAL SOURCE URL: {url}
+
+Read this exact CBE page using URL Context.
+
+Return ONLY valid JSON. Do not use Markdown or explanations.
+
+Required JSON structure:
+
+{{
+  "product": "{product}",
+  "page_last_updated": null,
+  "announcements": [],
+  "results": []
+}}
+
+ANNOUNCEMENTS:
+Extract every auction announcement currently shown on the page.
+
+Each announcement should contain these fields where available:
+
+{{
+  "isin": null,
+  "tenor": null,
+  "submission_deadline": null,
+  "auction_date": null,
+  "issue_date": null,
+  "maturity_date": null,
+  "announced_amount": null,
+  "coupon_rate": null,
+  "benchmark": null,
+  "indicative_spread": null,
+  "return_rate": null,
+  "return_formula": null,
+  "instrument_type": null,
+  "notes": null
+}}
+
+RESULTS:
+Extract every auction result shown on the page, including historical
+results visible on the page.
+
+Each result should contain:
+
+{{
+  "isin": null,
+  "tenor": null,
+  "auction_date": null,
+  "submission_deadline": null,
+  "issue_date": null,
+  "maturity_date": null,
+  "submitted_amount": null,
+  "accepted_amount": null,
+  "accepted_min": null,
+  "accepted_max": null,
+  "accepted_avg": null,
+  "number_of_bids": null,
+  "accepted_bids": null,
+  "coupon_rate": null,
+  "coupon_at_issuance": null,
+  "benchmark": null,
+  "spread": null,
+  "return_rate": null,
+  "return_formula": null,
+  "instrument_type": null
+}}
+
+IMPORTANT RULES:
+
+1. Use the actual auction session date as auction_date.
+2. submission_deadline is NOT automatically the auction_date.
+3. issue_date is NOT the auction_date.
+4. Never invent a missing date. Use null when it is not explicitly
+   available or reliably established from the page.
+5. Preserve the exact ISIN.
+6. Preserve numeric precision. Do not round amounts or rates.
+7. Numeric values may be returned as numbers or numeric strings.
+8. Include historical results, but do not present them as results
+   of a newer auction.
+9. A reopening may retain the original ISIN and maturity date.
+   Do not confuse the original issue date with the new auction date.
+10. Do not invent a result when the page has no result.
+11. Do not treat an empty results list as proof of cancellation.
+12. Do not mix different auction rounds.
+13. Fixed bond coupon, yield, FRN benchmark, FRN spread,
+    and sukuk return are separate fields.
+14. For zero-coupon instruments, do not invent a coupon rate.
+15. Return empty arrays if no announcements or results exist.
+
+Use only information supported by the official source.
+"""
+
+
+def extract_json(response):
+    text = getattr(response, "output_text", None)
+
+    if not text:
+        raise ValueError("Gemini returned no output_text.")
+
+    text = text.strip()
+
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].startswith("```"):
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+
+    start = text.find("{")
+    end = text.rfind("}")
+
+    if start < 0 or end < 0:
+        raise ValueError("Gemini response did not contain JSON.")
+
+    return json.loads(text[start:end + 1])
+
+
+def fetch_source(client, product, url):
+    print(f"Requesting: {product}")
+
+    response = client.interactions.create(
+        model=MODEL,
+        input=build_prompt(product, url),
+        tools=[{"type": "url_context"}],
+        store=False
+    )
+
+    data = extract_json(response)
+
+    if not isinstance(data, dict):
+        raise ValueError(f"Invalid response for {product}")
+
+    announcements = data.get("announcements", [])
+    results = data.get("results", [])
+
+    if not isinstance(announcements, list):
+        raise ValueError(f"Invalid announcements for {product}")
+
+    if not isinstance(results, list):
+        raise ValueError(f"Invalid results for {product}")
+
+    data["announcements"] = [
+        normalize_record(x) for x in announcements
+        if isinstance(x, dict)
+    ]
+
+    data["results"] = [
+        normalize_record(x) for x in results
+        if isinstance(x, dict)
+    ]
+
+    data["product"] = product
+
+    return data
+
+
+# =========================================================
+# REOPENING DETECTION
+# =========================================================
+
+def reopening_allowed(product, announcement):
+    if product in REOPENING_PRODUCTS:
+        return True
+
+    if product == "t_bills":
+        tenor = number_value(announcement.get("tenor"))
+        return tenor is not None and tenor == 364
+
+    return False
+
+
+def find_reopening(product, announcement, historical_results):
+    if not reopening_allowed(product, announcement):
+        return None
+
+    isin = announcement.get("isin")
+    maturity = announcement.get("maturity_date")
+    current_auction_date = announcement.get("auction_date")
+
+    if not isin or not maturity:
+        return None
+
+    for result in historical_results:
+        if result.get("isin") != isin:
+            continue
+
+        if result.get("maturity_date") != maturity:
+            continue
+
+        old_date = result.get("auction_date")
+
+        if old_date and current_auction_date and old_date != current_auction_date:
+            return {
+                "previous_auction_date": old_date,
+                "previous_isin": isin,
+                "previous_maturity_date": maturity,
+                "previous_result_id": stable_id(result),
+            }
+
+    return None
+
+
+# =========================================================
+# AUCTION ROUND CLASSIFICATION
+# =========================================================
+
+def classify_announcements(product_data):
+    announcements = product_data["announcements"]
+    results = product_data["results"]
 
     for announcement in announcements:
-        announcement = dict(announcement)
+        auction_date = announcement.get("auction_date")
+        isin = announcement.get("isin")
 
-        deadline = normalize_date(
-            announcement.get("submission_deadline")
-        )
+        # Never infer a round from submission deadline.
+        if not auction_date:
+            announcement["status"] = "Awaiting Results"
+            announcement["status_reason"] = (
+                "Auction date is not confirmed."
+            )
+            continue
 
-        announcement_isin = announcement.get("isin")
-        announcement_maturity = normalize_date(
-            announcement.get("maturity_date")
-        )
-
-        # Results belonging to the same auction round.
-        round_results = [
+        same_round_results = [
             result for result in results
-            if normalize_date(result.get("auction_date")) == deadline
-        ] if deadline else []
-
-        # Exact ISIN match within the same auction round.
-        matched_results = [
-            result for result in round_results
-            if announcement_isin
-            and result.get("isin") == announcement_isin
+            if result.get("auction_date") == auction_date
         ]
 
-        if matched_results:
-            matched_result = matched_results[0]
+        matching_result = next(
+            (
+                result for result in same_round_results
+                if isin and result.get("isin") == isin
+            ),
+            None
+        )
 
-            if is_zero_result(matched_result):
-                status = "Cancelled"
+        if matching_result:
+            if is_zero_result(matching_result):
+                announcement["status"] = "Cancelled"
+                announcement["status_reason"] = (
+                    "Matching result contains zero numeric amounts."
+                )
             else:
-                status = "Published"
-
-        elif round_results:
-            # Other results in this round were published,
-            # but this announced auction has no matching result.
-            status = "Cancelled"
-            matched_result = None
-
-        else:
-            # No results for this round yet.
-            status = "Awaiting Results"
-            matched_result = None
-
-        # Detect possible reopening of an existing issuance.
-        reopening_candidate = False
-
-        if source_name in REOPENING_PRODUCTS and announcement_isin:
-            for old_result in results:
-                if old_result.get("isin") != announcement_isin:
-                    continue
-
-                old_maturity = normalize_date(
-                    old_result.get("maturity_date")
+                announcement["status"] = "Published"
+                announcement["status_reason"] = (
+                    "Matching ISIN and auction date found."
                 )
 
-                if (
-                    announcement_maturity
-                    and old_maturity == announcement_maturity
-                    and normalize_date(old_result.get("auction_date"))
-                    != deadline
-                ):
-                    reopening_candidate = True
-                    break
-
-        announcement["auction_status"] = status
-        announcement["auction_round_date"] = deadline
-        announcement["reopening_candidate"] = reopening_candidate
-
-        if matched_result:
-            announcement["matched_result_auction_date"] = (
-                matched_result.get("auction_date")
+            announcement["matched_result_id"] = stable_id(
+                matching_result
             )
+
+        elif same_round_results:
+            announcement["status"] = "Cancelled"
+            announcement["status_reason"] = (
+                "Other results from the same product and auction "
+                "round were published, but this ISIN was absent."
+            )
+
         else:
-            announcement["matched_result_auction_date"] = None
+            announcement["status"] = "Awaiting Results"
+            announcement["status_reason"] = (
+                "No results found for this auction round."
+            )
 
-        analyzed.append(announcement)
 
-    return analyzed
+# =========================================================
+# HISTORICAL STORAGE
+# =========================================================
 
+def load_state():
+    if not os.path.exists(STATE_FILE):
+        return {
+            "schema_version": 2,
+            "created_at": now_utc(),
+            "updated_at": now_utc(),
+            "legacy_snapshots": [],
+            "products": {}
+        }
+
+    with open(STATE_FILE, "r", encoding="utf-8") as file:
+        old_data = json.load(file)
+
+    # Preserve the previous format without discarding its contents.
+    if old_data.get("schema_version") != 2:
+        return {
+            "schema_version": 2,
+            "created_at": now_utc(),
+            "updated_at": now_utc(),
+            "legacy_snapshots": [old_data],
+            "products": {}
+        }
+
+    old_data.setdefault("legacy_snapshots", [])
+    old_data.setdefault("products", {})
+
+    return old_data
+
+
+def merge_records(existing, incoming):
+    """
+    Merge by stable record identity.
+    Existing historical records are retained.
+    """
+    records = {}
+
+    for item in existing:
+        records[stable_id(item)] = item
+
+    for item in incoming:
+        key = stable_id(item)
+
+        if key in records:
+            # Update the existing record with newly extracted fields.
+            merged = dict(records[key])
+            merged.update({
+                k: v for k, v in item.items()
+                if v is not None
+            })
+            records[key] = merged
+        else:
+            records[key] = item
+
+    return list(records.values())
+
+
+def update_history(state, current_data):
+    for product, data in current_data.items():
+        product_history = state["products"].setdefault(
+            product,
+            {
+                "announcements": [],
+                "results": [],
+                "page_last_updated": None,
+                "last_checked": None
+            }
+        )
+
+        product_history["announcements"] = merge_records(
+            product_history["announcements"],
+            data["announcements"]
+        )
+
+        product_history["results"] = merge_records(
+            product_history["results"],
+            data["results"]
+        )
+
+        if data.get("page_last_updated"):
+            product_history["page_last_updated"] = (
+                data["page_last_updated"]
+            )
+
+        product_history["last_checked"] = now_utc()
+
+    state["updated_at"] = now_utc()
+    return state
+
+
+def save_state(state):
+    temporary_file = STATE_FILE + ".tmp"
+
+    with open(temporary_file, "w", encoding="utf-8") as file:
+        json.dump(
+            state,
+            file,
+            ensure_ascii=False,
+            indent=2,
+            default=str
+        )
+
+    os.replace(temporary_file, STATE_FILE)
+
+
+# =========================================================
+# MAIN
+# =========================================================
 
 def main():
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -171,223 +547,76 @@ def main():
 
     client = genai.Client(api_key=api_key)
 
-    urls = "\n".join(
-        f"{name}: {url}" for name, url in SOURCES.items()
-    )
-
-    prompt = f"""
-You are extracting official Egyptian government auction data.
-
-Read all SIX official CBE pages using URL context:
-
-{urls}
-
-Return ONLY valid JSON. No Markdown or explanations.
-
-Required structure:
-
-{{
-  "page_accessed": true,
-  "sources": {{
-    "t_bills": {{
-      "page_last_updated": null,
-      "source_accessed": true,
-      "announcements": [],
-      "results": []
-    }},
-    "bonds_fixed": {{
-      "page_last_updated": null,
-      "source_accessed": true,
-      "announcements": [],
-      "results": []
-    }},
-    "bonds_frn": {{
-      "page_last_updated": null,
-      "source_accessed": true,
-      "announcements": [],
-      "results": []
-    }},
-    "bonds_zero": {{
-      "page_last_updated": null,
-      "source_accessed": true,
-      "announcements": [],
-      "results": []
-    }},
-    "sukuk_fixed": {{
-      "page_last_updated": null,
-      "source_accessed": true,
-      "announcements": [],
-      "results": []
-    }},
-    "sukuk_floating": {{
-      "page_last_updated": null,
-      "source_accessed": true,
-      "announcements": [],
-      "results": []
-    }}
-  }}
-}}
-
-Every announcement record must contain:
-- isin
-- tenor
-- tenor_unit
-- announced_amount_mio
-- issue_date
-- maturity_date
-- submission_deadline
-- coupon_rate
-- coupon_at_issuance
-- return_rate
-- benchmark
-- indicative_spread
-
-Every results record must contain:
-- isin
-- auction_date
-- issue_date
-- maturity_date
-- tenor
-- tenor_unit
-- required_amount_mio
-- submitted_amount_mio
-- submitted_number_of_bids
-- submitted_min_yield
-- submitted_max_yield
-- submitted_weighted_avg_yield
-- accepted_amount_mio
-- accepted_number_of_bids
-- accepted_min_yield
-- accepted_max_yield
-- accepted_weighted_avg_yield
-- coupon_rate
-- coupon_at_issuance
-- benchmark_at_issuance
-- spread
-- return_rate
-
-IMPORTANT RULES:
-
-1. Extract announcements and published results separately.
-2. Include all currently visible records on each page.
-3. Preserve original numerical precision.
-4. Amounts must be in EGP millions (Mio).
-5. Use null for unavailable fields. Never invent values.
-6. Do not confuse coupon, yield and sukuk return.
-7. Keep all six products separate.
-8. Match records using exact ISIN whenever possible.
-9. Treasury bonds, sovereign sukuk and 364-day T-Bills
-   may be reopenings of existing issuances.
-10. For reopenings, preserve the original ISIN and maturity
-    where the official page shows them. Do not invent a new ISIN.
-11. Do not treat historical results as results of a newer
-    auction merely because the tenor is the same.
-12. Results must retain their actual auction dates.
-13. Do not classify cancellations. The Python program
-    will determine auction status.
-14. If a page cannot be accessed, set source_accessed to false.
-15. Never substitute data from another product or currency.
-"""
+    state = load_state()
+    current_data = {}
 
     print("Requesting all six auction sources from Gemini...")
 
-    response = client.interactions.create(
-        model="gemini-3.5-flash-lite",
-        input=prompt,
-        tools=[{"type": "url_context"}],
-        store=False
-    )
+    for product, url in SOURCES.items():
+        data = fetch_source(client, product, url)
 
-    if response.status != "completed":
-        raise RuntimeError("Gemini interaction did not complete.")
+        classify_announcements(data)
 
-    raw = (response.output_text or "").strip()
+        # Detect possible reopening against historical results
+        # from previous saved runs.
+        historical_results = state.get("products", {}).get(
+            product, {}
+        ).get("results", [])
 
-    if raw.startswith("```"):
-        raw = raw.split("\n", 1)[1]
-        raw = raw.rsplit("```", 1)[0].strip()
-
-    data = json.loads(raw)
-
-    if data.get("page_accessed") is not True:
-        raise RuntimeError("Gemini could not access the sources.")
-
-    extracted_sources = data.get("sources")
-
-    if not isinstance(extracted_sources, dict):
-        raise RuntimeError("Invalid sources structure.")
-
-    if set(extracted_sources.keys()) != set(SOURCES.keys()):
-        raise RuntimeError("One or more sources are missing.")
-
-    total_announcements = 0
-    total_results = 0
-    status_counts = {
-        "Published": 0,
-        "Cancelled": 0,
-        "Awaiting Results": 0
-    }
-
-    for name in SOURCES:
-        source = extracted_sources[name]
-
-        if source.get("source_accessed") is not True:
-            raise RuntimeError(f"Source access failed: {name}")
-
-        announcements = source.get("announcements")
-        results = source.get("results")
-
-        if not isinstance(announcements, list):
-            raise RuntimeError(f"Invalid announcements: {name}")
-
-        if not isinstance(results, list):
-            raise RuntimeError(f"Invalid results: {name}")
-
-        analyzed = analyze_source(name, source)
-
-        source["announcements"] = analyzed
-
-        for announcement in analyzed:
-            status = announcement["auction_status"]
-            status_counts[status] += 1
-
-            print(
-                f"{name} | "
-                f"{announcement.get('tenor')} "
-                f"{announcement.get('tenor_unit')} | "
-                f"{announcement.get('isin')} | "
-                f"{status} | "
-                f"Reopening candidate: "
-                f"{announcement.get('reopening_candidate')}"
+        for announcement in data["announcements"]:
+            announcement["reopening"] = find_reopening(
+                product,
+                announcement,
+                historical_results
             )
 
-        total_announcements += len(analyzed)
-        total_results += len(results)
+        current_data[product] = data
 
         print(
-            f"{name}: "
-            f"{len(analyzed)} announcements, "
-            f"{len(results)} results"
+            f"{product}: "
+            f"{len(data['announcements'])} announcements, "
+            f"{len(data['results'])} results"
         )
 
-    data["source_urls"] = SOURCES
-    data["checked_at"] = datetime.now(timezone.utc).isoformat()
+        for announcement in data["announcements"]:
+            print(
+                product,
+                "|",
+                announcement.get("tenor"),
+                "|",
+                announcement.get("isin"),
+                "|",
+                announcement.get("status"),
+                "| Reopening:",
+                bool(announcement.get("reopening"))
+            )
 
-    data["analysis_summary"] = {
-        "total_announcements": total_announcements,
-        "total_results": total_results,
-        "status_counts": status_counts
-    }
+    state = update_history(state, current_data)
+    save_state(state)
 
-    with open(STATE_FILE, "w", encoding="utf-8") as file:
-        json.dump(data, file, ensure_ascii=False, indent=2)
+    total_announcements = sum(
+        len(data["announcements"])
+        for data in current_data.values()
+    )
 
-    print("\nSUCCESS: All six sources passed validation.")
-    print("Total announcements:", total_announcements)
-    print("Total published results:", total_results)
-    print("Status summary:", status_counts)
-    print("Saved:", STATE_FILE)
-    print("\nNO TELEGRAM MESSAGES SENT")
+    total_results = sum(
+        len(data["results"])
+        for data in current_data.values()
+    )
+
+    statuses = {}
+
+    for data in current_data.values():
+        for announcement in data["announcements"]:
+            status = announcement.get("status", "Unknown")
+            statuses[status] = statuses.get(status, 0) + 1
+
+    print("\nSUCCESS: All six sources processed.")
+    print("Current announcements:", total_announcements)
+    print("Current results:", total_results)
+    print("Current status summary:", statuses)
+    print("Historical state saved:", STATE_FILE)
+    print("NO TELEGRAM MESSAGES SENT")
 
 
 if __name__ == "__main__":
