@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-17T07:30:46Z",
+  "updated_at": "2026-12-17T08:25:50Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -460,7 +460,7 @@
           "tenor_unit": "days",
           "announced_amount_mio": "50000",
           "issue_date": "2026-12-22",
-          "maturity_date": "2027-06-22",
+          "maturity_date": "2026-06-22",
           "submission_deadline": "2026-12-17",
           "coupon_rate": null,
           "coupon_at_issuance": null,
@@ -958,12 +958,12 @@
           "tenor": "688",
           "tenor_unit": "days",
           "required_amount_mio": "7000",
-          "submitted_amount_mio": "3.819",
+          "submitted_amount_mio": "3819.0",
           "submitted_number_of_bids": "7",
           "submitted_min_yield": 23.0,
           "submitted_max_yield": 28.001,
           "submitted_weighted_avg_yield": 24.908,
-          "accepted_amount_mio": "0.45",
+          "accepted_amount_mio": "450.0",
           "accepted_number_of_bids": "3",
           "accepted_min_yield": "23.0",
           "accepted_max_yield": "23.1",
@@ -1113,10 +1113,34 @@
             "accepted_amount_mio": "0.45"
           }
         }
+      },
+      "316a1164e71303257d0572deb0c83124e725c2860d4f4f321d30f12e7da6d0ab": {
+        "event_type": "Updated",
+        "product_key": "bonds_zero",
+        "identity": "EGBGR06721Z5|2026-03-16",
+        "previewed_at": "2026-12-17T08:25:50Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGBGR06721Z5",
+          "auction_date": "2026-03-16",
+          "changed_fields": [
+            "submitted_amount_mio",
+            "accepted_amount_mio"
+          ],
+          "previous_values": {
+            "submitted_amount_mio": "3.819",
+            "accepted_amount_mio": "0.45"
+          },
+          "current_values": {
+            "submitted_amount_mio": "3819",
+            "accepted_amount_mio": "450"
+          }
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-17T07:30:46Z"
+    "last_dry_run_at": "2026-12-17T08:25:50Z"
   },
-  "page_last_updated": "2026-12-16"
+  "page_last_updated": "16 Dec 2026"
 }
