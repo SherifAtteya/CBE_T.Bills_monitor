@@ -3,7 +3,7 @@ import os
 import re
 import json
 import hashlib
-from datetime import datetime, date, timezone
+from datetime import datetime, date, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 from google import genai
 
@@ -14,6 +14,10 @@ from google import genai
 MODEL = "gemini-3.5-flash-lite"
 STATE_FILE = "last_result.json"
 SCHEMA_VERSION = 3
+
+# An announcement issue date earlier than the trusted previous
+# issue date by more than this period is flagged for verification.
+ISSUE_DATE_CONFLICT_THRESHOLD_DAYS = 365
 
 SOURCES = {
     "t_bills": "https://www.cbe.org.eg/en/auctions/egp-t-bills",
@@ -235,10 +239,6 @@ def normalize_announcement(raw):
         ),
     )
 
-    # auction_round_date is the operational round identifier.
-    # If missing, use the published submission deadline.
-    # Never copy this fallback into auction_date.
-
     result["auction_round_date"] = normalize_date(
         first_value(raw, ["auction_round_date"])
         or first_value(raw, ["submission_deadline"])
@@ -267,8 +267,8 @@ def normalize_announcement(raw):
     ]:
         result[key] = clean_text(raw.get(key))
 
-    # Preserve the difference between:
-    # explicit false, explicit true, and missing information.
+    # Preserve the difference between explicit false,
+    # explicit true, and missing information.
     if (
         "reopening_candidate" in raw
         and raw.get("reopening_candidate") is not None
@@ -345,7 +345,6 @@ def normalize_result(raw):
     for target, aliases in numeric_aliases.items():
         result[target] = decimal_string(first_value(raw, aliases))
 
-    # A result's auction_date must remain its actual published date.
     result["auction_date"] = normalize_date(
         first_value(raw, ["auction_date"])
     )
@@ -412,9 +411,6 @@ def result_match(a, b):
     date_a = a.get("auction_date")
     date_b = b.get("auction_date")
 
-    # A result must have both ISIN and actual auction date.
-    # Never merge results using ISIN alone.
-
     if not isin_a or not isin_b:
         return False
 
@@ -437,15 +433,13 @@ def merge_fields(old, new):
         if key == "status":
             continue
 
-        # An existing issue date is retained when the same record
-        # is updated. This prevents an unreliable extraction from
-        # replacing an already established issue date.
+        # Preserve an existing trusted issue date.
+        # A flagged conflict has issue_date=None, so a later
+        # verified date can be accepted.
         if key == "issue_date":
             if merged.get("issue_date"):
                 continue
 
-        # A new explicit boolean replaces the old boolean.
-        # Do not use OR: true must be correctable to false.
         if key == "reopening_candidate":
             merged[key] = normalize_boolean(value)
             continue
@@ -605,9 +599,6 @@ def load_state():
     if not isinstance(legacy_snapshots, list):
         legacy_snapshots = []
 
-    # Start with empty product lists.
-    # First migrate legacy snapshots, which preserve the original
-    # source records. Then merge the newer products section.
     state = {
         "schema_version": SCHEMA_VERSION,
         "created_at": old_state.get("created_at", now_utc()),
@@ -621,14 +612,11 @@ def load_state():
     for snapshot in state["legacy_snapshots"]:
         migrate_snapshot_into_products(state, snapshot)
 
-    # Existing products are merged after legacy snapshots.
-    # Existing non-empty issue_date values are protected by merge_fields.
     migrate_products_into_state(
         state,
         old_state.get("products", {}),
     )
 
-    # Support older state formats with sources at the top level.
     migrate_snapshot_into_products(state, old_state)
 
     return state
@@ -707,6 +695,25 @@ IMPORTANT ANNOUNCEMENT DATE RULES:
 7. Use YYYY-MM-DD dates whenever possible.
 
 8. Do not invent dates.
+
+IMPORTANT ISSUE DATE VERIFICATION RULES:
+
+1. Extract issue_date only from the actual CBE source.
+
+2. For a reopening, the issue_date may differ from the original
+   issue's issue_date. Do not automatically copy the old date.
+
+3. However, if the same ISIN and maturity date have a previous
+   published result with a later issue_date than the newly announced
+   issue_date by more than one year, carefully recheck the CBE page.
+
+4. Do not silently replace the newly reported date with the old date.
+
+5. If the CBE page does not clearly establish the new issue_date,
+   return null rather than guessing.
+
+6. Do not invent an issue_date from the auction date,
+   submission deadline, or maturity date.
 
 IMPORTANT REOPENING RULES:
 
@@ -791,7 +798,7 @@ IMPORTANT HISTORY AND STATUS RULES:
 
 4. Do not treat an empty results page as proof of cancellation.
 
-5. Do not mistake a historical result for a current auction result.
+5. Do not mistake a historical result for a current auction.
 
 6. Return all available historical results shown on the official pages
    when they are relevant to identifying previous issues.
@@ -907,6 +914,75 @@ def find_previous_reopening(product_key, announcement, results):
     return candidates[0]
 
 
+# =========================================================
+# ISSUE DATE CONFLICT DETECTION
+# =========================================================
+
+def detect_issue_date_conflict(announcement, previous_result):
+    """
+    Detects a suspicious announcement issue_date that is more than
+    one year earlier than the trusted issue_date in the previous
+    published result for the same ISIN and maturity.
+
+    The reported date is preserved separately.
+    The active issue_date is cleared until verified.
+    """
+
+    reported_date = normalize_date(
+        announcement.get("issue_date")
+    )
+
+    reference_date = normalize_date(
+        previous_result.get("issue_date")
+    )
+
+    if not reported_date or not reference_date:
+        return False
+
+    try:
+        reported = date.fromisoformat(reported_date)
+        reference = date.fromisoformat(reference_date)
+    except ValueError:
+        return False
+
+    difference_days = (reference - reported).days
+
+    if difference_days <= ISSUE_DATE_CONFLICT_THRESHOLD_DAYS:
+        return False
+
+    # Preserve the exact suspicious value for auditing.
+    announcement["issue_date_conflict_reported"] = reported_date
+
+    # Do not present the suspicious date as an accepted issue date.
+    announcement["issue_date"] = None
+
+    announcement["issue_date_conflict"] = {
+        "status": "Needs Verification",
+        "reported_issue_date": reported_date,
+        "trusted_reference_issue_date": reference_date,
+        "reference_auction_date": previous_result.get("auction_date"),
+        "difference_days": difference_days,
+        "reason": (
+            "The reported issue date is more than one year earlier "
+            "than the issue date in the previous published result "
+            "for the same ISIN and maturity. Verification against "
+            "the official CBE source is required."
+        ),
+    }
+
+    return True
+
+
+def clear_resolved_issue_date_conflict(announcement):
+    """
+    If a later Gemini extraction provides a date that passes the
+    comparison, accept it and remove the active conflict.
+    Keep issue_date_conflict_reported as an audit record.
+    """
+
+    announcement.pop("issue_date_conflict", None)
+
+
 def classify_announcements(product_key, announcements, results):
     for announcement in announcements:
         announcement["status"] = "Awaiting Results"
@@ -943,8 +1019,6 @@ def classify_announcements(product_key, announcements, results):
             if same_round_results:
                 announcement["status"] = "Cancelled"
 
-        # Reopening is established by a matching historical result
-        # OR explicit CBE evidence returned by Gemini.
         reopening = find_previous_reopening(
             product_key,
             announcement,
@@ -961,6 +1035,16 @@ def classify_announcements(product_key, announcements, results):
                 reopening.get("auction_date")
             )
 
+            # Check the new announcement issue date against the
+            # trusted issue date in the previous published result.
+            has_conflict = detect_issue_date_conflict(
+                announcement,
+                reopening,
+            )
+
+            if not has_conflict and announcement.get("issue_date"):
+                clear_resolved_issue_date_conflict(announcement)
+
         elif explicit_evidence:
             announcement["reopening_candidate"] = True
             announcement.pop(
@@ -969,12 +1053,14 @@ def classify_announcements(product_key, announcements, results):
             )
 
         else:
-            # Do not trust an unsupported true value.
             announcement["reopening_candidate"] = False
             announcement.pop(
                 "reopening_previous_result_date",
                 None,
             )
+
+            # Do not clear an existing conflict just because the
+            # previous result was temporarily unavailable.
 
     return announcements
 
@@ -1072,10 +1158,24 @@ def validate_state(state):
                             f"Invalid Mio amount in {product_key}: {key}"
                         )
 
+            conflict = record.get("issue_date_conflict")
+
+            if conflict is not None:
+                if not isinstance(conflict, dict):
+                    raise ValueError(
+                        f"Invalid issue date conflict in {product_key}"
+                    )
+
+                if conflict.get("status") != "Needs Verification":
+                    raise ValueError(
+                        f"Invalid issue date conflict status in {product_key}"
+                    )
+
 
 def print_report(state):
     total_announcements = 0
     total_results = 0
+    total_issue_date_conflicts = 0
     status_counts = {}
 
     print("\n========== CBE MONITOR REPORT ==========")
@@ -1119,11 +1219,38 @@ def print_report(state):
                 announcement.get("reopening_previous_result_date"),
             )
 
+            conflict = announcement.get("issue_date_conflict")
+
+            if conflict:
+                total_issue_date_conflicts += 1
+
+                print(
+                    "      ISSUE DATE CONFLICT:",
+                    conflict.get("status"),
+                )
+                print(
+                    "      Reported:",
+                    conflict.get("reported_issue_date"),
+                )
+                print(
+                    "      Trusted Reference:",
+                    conflict.get("trusted_reference_issue_date"),
+                )
+                print(
+                    "      Reference Auction:",
+                    conflict.get("reference_auction_date"),
+                )
+                print(
+                    "      Reason:",
+                    conflict.get("reason"),
+                )
+
     print("\n========== SUMMARY ==========")
     print("Schema version:", state.get("schema_version"))
     print("Current announcements:", total_announcements)
     print("Historical/current results:", total_results)
     print("Status summary:", status_counts)
+    print("Issue date conflicts:", total_issue_date_conflicts)
     print(
         "Legacy snapshots preserved:",
         len(state.get("legacy_snapshots", [])),
