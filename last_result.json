@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-17T00:28:55Z",
+  "updated_at": "2026-12-17T00:58:26Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -760,7 +760,7 @@
         },
         {
           "isin": "EGBGR07431F2",
-          "tenor": "3",
+          "tenor": "3 years",
           "auction_round_date": null,
           "auction_date": null,
           "submission_deadline": "2026-12-21",
@@ -779,7 +779,7 @@
       "results": [
         {
           "isin": "EGBGR07431F2",
-          "tenor": "3",
+          "tenor": "3 years",
           "auction_date": "2026-12-14",
           "submission_deadline": null,
           "issue_date": "2026-12-15",
@@ -821,7 +821,7 @@
       "announcements": [
         {
           "isin": "EGBGR07441V8",
-          "tenor": "1.5",
+          "tenor": "1.5 years",
           "submission_deadline": "2026-12-21",
           "auction_date": null,
           "issue_date": "2026-12-22",
@@ -848,7 +848,7 @@
       "results": [
         {
           "isin": "EGBGR07421V0",
-          "tenor": "1.5",
+          "tenor": "1.5 years",
           "auction_date": "2026-12-14",
           "submission_deadline": null,
           "issue_date": "2026-12-15",
@@ -885,7 +885,7 @@
         },
         {
           "isin": "EGBGR07371V7",
-          "tenor": "5",
+          "tenor": "5 years",
           "auction_date": "2026-12-14",
           "submission_deadline": null,
           "issue_date": "2026-12-15",
@@ -1006,7 +1006,7 @@
       "announcements": [
         {
           "isin": "EGKGU00111F1",
-          "tenor": "3",
+          "tenor": "3 years",
           "submission_deadline": "2026-11-09",
           "auction_date": null,
           "issue_date": "2026-11-10",
@@ -1033,7 +1033,7 @@
       "results": [
         {
           "isin": "EGKGU00081F6",
-          "tenor": "3",
+          "tenor": "3 years",
           "auction_date": "2026-06-22",
           "submission_deadline": null,
           "issue_date": "2026-06-23",
@@ -1078,5 +1078,5 @@
       "last_checked": "2026-12-16T23:38:04.884533+00:00"
     }
   },
-  "page_last_updated": "2026-12-16"
+  "page_last_updated": "16 Dec 2026"
 }
