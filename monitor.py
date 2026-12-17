@@ -1,5 +1,4 @@
 
-
 import os
 import re
 import json
@@ -442,25 +441,21 @@ def announcement_match(a, b):
 
 
 def result_match(a, b):
-    if a.get("isin") and b.get("isin") and a["isin"] != b["isin"]:
+    isin_a = a.get("isin")
+    isin_b = b.get("isin")
+
+    date_a = a.get("auction_date")
+    date_b = b.get("auction_date")
+
+    # A result must have both ISIN and actual auction date.
+    # Never merge results using ISIN alone.
+    if not isin_a or not isin_b:
         return False
 
-    if a.get("isin") and b.get("isin"):
-        if a.get("auction_date") and b.get("auction_date"):
-            return (
-                a["isin"] == b["isin"]
-                and a["auction_date"] == b["auction_date"]
-            )
+    if not date_a or not date_b:
+        return False
 
-        if a.get("issue_date") and b.get("issue_date"):
-            return (
-                a["isin"] == b["isin"]
-                and a["issue_date"] == b["issue_date"]
-            )
-
-        return a["isin"] == b["isin"]
-
-    return False
+    return isin_a == isin_b and date_a == date_b
 
 
 def merge_fields(old, new):
