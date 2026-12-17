@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-17T15:29:38Z",
+  "updated_at": "2026-12-17T16:14:58Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -878,7 +878,7 @@
           "auction_date": "2026-12-14",
           "issue_date": "2026-12-15",
           "maturity_date": "2031-11-17",
-          "tenor": "5",
+          "tenor": "5.0",
           "tenor_unit": "years",
           "required_amount_mio": "2000.0",
           "submitted_amount_mio": "3665.65",
@@ -1140,7 +1140,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-17T15:29:38Z"
+    "last_dry_run_at": "2026-12-17T16:14:58Z"
   },
   "page_last_updated": "2026-12-16"
 }
