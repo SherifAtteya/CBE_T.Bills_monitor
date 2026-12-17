@@ -1,3 +1,4 @@
+
 import os
 import re
 import json
@@ -82,14 +83,20 @@ def now_utc():
 def clean_text(value):
     if value is None:
         return None
+
     value = str(value).strip()
-    if not value or value.lower() in {"none", "null", "n/a", "na", "-", "unknown"}:
+
+    if not value or value.lower() in {
+        "none", "null", "n/a", "na", "-", "unknown"
+    }:
         return None
+
     return value
 
 
 def normalize_date(value):
     value = clean_text(value)
+
     if not value:
         return None
 
@@ -117,6 +124,7 @@ def normalize_date(value):
             pass
 
     match = re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", value)
+
     if match:
         try:
             return date(
@@ -141,7 +149,10 @@ def decimal_value(value):
             return None
 
     value = str(value).strip()
-    if not value or value.lower() in {"none", "null", "n/a", "na", "-"}:
+
+    if not value or value.lower() in {
+        "none", "null", "n/a", "na", "-"
+    }:
         return None
 
     value = value.replace(",", "").replace("%", "").strip()
@@ -154,8 +165,10 @@ def decimal_value(value):
 
 def decimal_string(value):
     number = decimal_value(value)
+
     if number is None:
         return None
+
     return format(number, "f")
 
 
@@ -167,14 +180,13 @@ def normalize_amount_to_mio(value, already_mio=False):
     """
 
     number = decimal_value(value)
+
     if number is None:
         return None
 
     if already_mio:
         return decimal_string(number)
 
-    # CBE auction amounts expressed as full EGP are normally
-    # much larger than 1 million.
     if abs(number) >= Decimal("1000000"):
         number = number / Decimal("1000000")
 
@@ -183,6 +195,7 @@ def normalize_amount_to_mio(value, already_mio=False):
 
 def normalize_isin(value):
     value = clean_text(value)
+
     return value.upper().replace(" ", "") if value else None
 
 
@@ -194,8 +207,10 @@ def first_value(record, names):
     for name in names:
         if name in record and record[name] is not None:
             value = clean_text(record[name])
+
             if value is not None:
                 return record[name]
+
     return None
 
 
@@ -231,7 +246,6 @@ def normalize_announcement(raw):
 
     result = dict(raw)
 
-    # Legacy and current field-name compatibility.
     result["announced_amount_mio"] = normalize_amount_to_mio(
         first_value(raw, [
             "announced_amount_mio",
@@ -239,7 +253,10 @@ def normalize_announcement(raw):
             "required_amount_mio",
             "required_amount",
         ]),
-        already_mio=("announced_amount_mio" in raw or "required_amount_mio" in raw),
+        already_mio=(
+            "announced_amount_mio" in raw
+            or "required_amount_mio" in raw
+        ),
     )
 
     result["auction_round_date"] = normalize_date(
@@ -247,7 +264,9 @@ def normalize_announcement(raw):
     )
 
     result["auction_date"] = normalize_date(raw.get("auction_date"))
-    result["submission_deadline"] = normalize_date(raw.get("submission_deadline"))
+    result["submission_deadline"] = normalize_date(
+        raw.get("submission_deadline")
+    )
     result["issue_date"] = normalize_date(raw.get("issue_date"))
     result["maturity_date"] = normalize_date(raw.get("maturity_date"))
 
@@ -262,7 +281,9 @@ def normalize_announcement(raw):
     ]:
         result[key] = clean_text(raw.get(key))
 
-    result["reopening_candidate"] = bool(raw.get("reopening_candidate", False))
+    result["reopening_candidate"] = bool(
+        raw.get("reopening_candidate", False)
+    )
     result["status"] = "Awaiting Results"
 
     return result
@@ -290,18 +311,28 @@ def normalize_result(raw):
 
     for target, aliases in amount_fields.items():
         source = first_value(raw, aliases)
+
         already_mio = any(
-            name.endswith("_mio") and name in raw and raw[name] is not None
+            name.endswith("_mio")
+            and name in raw
+            and raw[name] is not None
             for name in aliases
         )
+
         result[target] = normalize_amount_to_mio(
             source,
             already_mio=already_mio,
         )
 
     numeric_aliases = {
-        "accepted_min_yield": ["accepted_min_yield", "accepted_min"],
-        "accepted_max_yield": ["accepted_max_yield", "accepted_max"],
+        "accepted_min_yield": [
+            "accepted_min_yield",
+            "accepted_min",
+        ],
+        "accepted_max_yield": [
+            "accepted_max_yield",
+            "accepted_max",
+        ],
         "accepted_weighted_avg_yield": [
             "accepted_weighted_avg_yield",
             "accepted_avg",
@@ -344,25 +375,40 @@ def normalize_result(raw):
 # =========================================================
 
 def announcement_match(a, b):
-    if a.get("isin") and b.get("isin") and a["isin"] != b["isin"]:
+    isin_a = a.get("isin")
+    isin_b = b.get("isin")
+
+    if not isin_a or not isin_b or isin_a != isin_b:
         return False
 
-    if a.get("isin") and b.get("isin"):
-        # Different issue dates may indicate different reopenings.
-        if a.get("issue_date") and b.get("issue_date"):
-            return (
-                a["isin"] == b["isin"]
-                and a["issue_date"] == b["issue_date"]
-                and (
-                    not a.get("maturity_date")
-                    or not b.get("maturity_date")
-                    or a["maturity_date"] == b["maturity_date"]
-                )
-            )
+    round_a = a.get("auction_round_date")
+    round_b = b.get("auction_round_date")
 
-        # If one record is incomplete, merge it with the matching ISIN
-        # instead of creating a duplicate.
-        return a["isin"] == b["isin"]
+    # If both auction rounds are known, they must be identical.
+    if round_a and round_b:
+        return round_a == round_b
+
+    issue_a = a.get("issue_date")
+    issue_b = b.get("issue_date")
+
+    maturity_a = a.get("maturity_date")
+    maturity_b = b.get("maturity_date")
+
+    # Never merge records with conflicting known issue dates.
+    if issue_a and issue_b and issue_a != issue_b:
+        return False
+
+    # Never merge records with conflicting known maturity dates.
+    if maturity_a and maturity_b and maturity_a != maturity_b:
+        return False
+
+    # If issue dates match, this is the same announcement.
+    if issue_a and issue_b and issue_a == issue_b:
+        return True
+
+    # If issue date is missing, matching maturity can help identify it.
+    if maturity_a and maturity_b and maturity_a == maturity_b:
+        return True
 
     return False
 
@@ -408,7 +454,9 @@ def merge_fields(old, new):
             continue
 
         if key == "reopening_candidate":
-            merged[key] = bool(merged.get(key)) or bool(value)
+            merged[key] = (
+                bool(merged.get(key)) or bool(value)
+            )
             continue
 
         merged[key] = value
@@ -419,15 +467,12 @@ def merge_fields(old, new):
 def merge_record_list(existing, incoming, matcher, normalizer):
     output = []
 
-    for item in existing or []:
-        if isinstance(item, dict):
-            output.append(normalizer(item))
-
-    for item in incoming or []:
+    def add_or_merge(item):
         if not isinstance(item, dict):
-            continue
+            return
 
         new_record = normalizer(item)
+
         matched_index = None
 
         for index, old_record in enumerate(output):
@@ -442,6 +487,14 @@ def merge_record_list(existing, incoming, matcher, normalizer):
                 output[matched_index],
                 new_record,
             )
+
+    # First deduplicate existing saved records.
+    for item in existing or []:
+        add_or_merge(item)
+
+    # Then merge newly extracted records.
+    for item in incoming or []:
+        add_or_merge(item)
 
     return output
 
@@ -459,6 +512,7 @@ def empty_product():
 
 def ensure_products(state):
     products = state.get("products")
+
     if not isinstance(products, dict):
         products = {}
 
@@ -529,6 +583,7 @@ def load_state():
             "legacy_snapshots": [],
             "products": {},
         }
+
         ensure_products(state)
         return state
 
@@ -548,16 +603,12 @@ def load_state():
 
     ensure_products(state)
 
-    # If this is an old-format state, preserve the complete original
-    # object as a backup before migrating it.
     if "sources" in old_state:
         state["legacy_snapshots"].append(old_state)
 
-    # Always migrate every available legacy snapshot.
     for snapshot in state["legacy_snapshots"]:
         migrate_snapshot_into_products(state, snapshot)
 
-    # Also migrate a top-level old-style structure if present.
     migrate_snapshot_into_products(state, old_state)
 
     return state
@@ -671,20 +722,28 @@ def extract_json(text):
 
     text = text.strip()
 
-    text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+    text = re.sub(
+        r"^```(?:json)?\s*",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
     text = re.sub(r"\s*```$", "", text)
 
     start = text.find("{")
     end = text.rfind("}")
 
     if start < 0 or end < start:
-        raise ValueError("Gemini response does not contain a JSON object.")
+        raise ValueError(
+            "Gemini response does not contain a JSON object."
+        )
 
     return json.loads(text[start:end + 1])
 
 
 def get_gemini_data():
     api_key = os.environ.get("GEMINI_API_KEY")
+
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is missing.")
 
@@ -707,7 +766,9 @@ def get_gemini_data():
     data = extract_json(output_text)
 
     if not isinstance(data.get("products"), dict):
-        raise ValueError("Gemini response is missing the products object.")
+        raise ValueError(
+            "Gemini response is missing the products object."
+        )
 
     return data
 
@@ -726,6 +787,7 @@ def find_previous_reopening(product_key, announcement, results):
 
     if product_key == "t_bills":
         tenor = (announcement.get("tenor") or "").lower()
+
         if "364" not in tenor:
             return None
 
@@ -749,6 +811,7 @@ def find_previous_reopening(product_key, announcement, results):
             continue
 
         previous_date = result.get("auction_date")
+
         if not previous_date:
             continue
 
@@ -794,8 +857,6 @@ def classify_announcements(product_key, announcements, results):
             )
             continue
 
-        # Cancellation is only considered when another result exists
-        # for the same product and exact auction round.
         same_round_results = [
             result for result in results
             if result.get("auction_date") == round_date
@@ -892,12 +953,16 @@ def validate_state(state):
             raise ValueError(f"Missing product: {product_key}")
 
         if not isinstance(product.get("announcements"), list):
-            raise ValueError(f"Invalid announcements: {product_key}")
+            raise ValueError(
+                f"Invalid announcements: {product_key}"
+            )
 
         if not isinstance(product.get("results"), list):
             raise ValueError(f"Invalid results: {product_key}")
 
-        for record in product["announcements"] + product["results"]:
+        for record in (
+            product["announcements"] + product["results"]
+        ):
             if not isinstance(record, dict):
                 raise ValueError(f"Invalid record in {product_key}")
 
@@ -929,8 +994,14 @@ def print_report(state):
         print(f"Results: {len(results)}")
 
         for announcement in announcements:
-            status = announcement.get("status", "Awaiting Results")
-            status_counts[status] = status_counts.get(status, 0) + 1
+            status = announcement.get(
+                "status",
+                "Awaiting Results",
+            )
+
+            status_counts[status] = (
+                status_counts.get(status, 0) + 1
+            )
 
             print(
                 "  ",
@@ -950,7 +1021,10 @@ def print_report(state):
     print("Current announcements:", total_announcements)
     print("Historical/current results:", total_results)
     print("Status summary:", status_counts)
-    print("Legacy snapshots preserved:", len(state.get("legacy_snapshots", [])))
+    print(
+        "Legacy snapshots preserved:",
+        len(state.get("legacy_snapshots", [])),
+    )
     print("State updated:", state.get("updated_at"))
     print("\nNO TELEGRAM MESSAGES SENT")
 
