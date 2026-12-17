@@ -15,7 +15,7 @@ MODEL = "gemini-3.5-flash-lite"
 STATE_FILE = "last_result.json"
 SCHEMA_VERSION = 3
 
-# Telegram is deliberately disabled during the notification dry-run phase.
+# Telegram remains deliberately disabled during dry-run testing.
 TELEGRAM_ENABLED = False
 
 ISSUE_DATE_CONFLICT_THRESHOLD_DAYS = 365
@@ -38,7 +38,6 @@ PRODUCT_NAMES = {
     "sukuk_floating": "EGP Floating Sukuk",
 }
 
-# Only these result fields are considered material for UPDATE notifications.
 MATERIAL_RESULT_FIELDS = [
     "required_amount_mio",
     "submitted_amount_mio",
@@ -75,14 +74,11 @@ def now_utc():
 def clean_text(value):
     if value is None:
         return None
-
     value = str(value).strip()
-
     if not value or value.lower() in {
         "none", "null", "n/a", "na", "-", "unknown"
     }:
         return None
-
     return value
 
 
@@ -112,7 +108,6 @@ def normalize_date(value):
         "%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d",
         "%d %B %Y", "%d %b %Y", "%B %d, %Y", "%b %d, %Y",
     ]
-
     for fmt in formats:
         try:
             return datetime.strptime(value, fmt).date().isoformat()
@@ -129,24 +124,20 @@ def normalize_date(value):
             ).isoformat()
         except ValueError:
             pass
-
     return value
 
 
 def decimal_value(value):
     if value is None or isinstance(value, bool):
         return None
-
     if isinstance(value, (int, float, Decimal)):
         try:
             return Decimal(str(value))
         except InvalidOperation:
             return None
-
     value = str(value).strip()
     if not value or value.lower() in {"none", "null", "n/a", "na", "-"}:
         return None
-
     value = value.replace(",", "").replace("%", "").strip()
     try:
         return Decimal(value)
@@ -174,7 +165,6 @@ def normalize_isin(value):
 
 
 def make_hash(value):
-    """Stable SHA-256 fingerprint for notification identities and payloads."""
     if not isinstance(value, str):
         value = json.dumps(
             value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
@@ -200,7 +190,6 @@ def normalize_common_fields(record):
     ]:
         if key in record:
             record[key] = normalize_date(record.get(key))
-
     if "isin" in record:
         record["isin"] = normalize_isin(record.get("isin"))
     if "tenor" in record:
@@ -264,7 +253,6 @@ def normalize_result(raw):
         "submitted_amount_mio": ["submitted_amount_mio", "submitted_amount"],
         "accepted_amount_mio": ["accepted_amount_mio", "accepted_amount"],
     }
-
     for target, aliases in amount_fields.items():
         source = first_value(raw, aliases)
         already_mio = any(
@@ -288,7 +276,6 @@ def normalize_result(raw):
             "accepted_number_of_bids", "accepted_bids"
         ],
     }
-
     for target, aliases in numeric_aliases.items():
         result[target] = decimal_string(first_value(raw, aliases))
 
@@ -320,7 +307,6 @@ def announcement_match(a, b):
 
     issue_a, issue_b = a.get("issue_date"), b.get("issue_date")
     maturity_a, maturity_b = a.get("maturity_date"), b.get("maturity_date")
-
     if issue_a and issue_b and issue_a != issue_b:
         return False
     if maturity_a and maturity_b and maturity_a != maturity_b:
@@ -335,8 +321,10 @@ def announcement_match(a, b):
 def result_match(a, b):
     isin_a, isin_b = a.get("isin"), b.get("isin")
     date_a, date_b = a.get("auction_date"), b.get("auction_date")
-    return bool(isin_a and isin_b and date_a and date_b
-                and isin_a == isin_b and date_a == date_b)
+    return bool(
+        isin_a and isin_b and date_a and date_b
+        and isin_a == isin_b and date_a == date_b
+    )
 
 
 def merge_fields(old, new):
@@ -485,7 +473,6 @@ def load_state():
     migrate_products_into_state(state, old_state.get("products", {}))
     migrate_snapshot_into_products(state, old_state)
 
-    # Preserve notification history across runs and schema migrations.
     if isinstance(old_state.get("notification_state"), dict):
         state["notification_state"] = old_state["notification_state"]
 
@@ -500,7 +487,6 @@ def build_prompt():
     source_list = "\n".join(
         f"- {key}: {url}" for key, url in SOURCES.items()
     )
-
     return f"""
 You are extracting official Egyptian Central Bank auction data.
 
@@ -633,7 +619,6 @@ def get_gemini_data():
         tools=[{"type": "url_context"}],
         store=False,
     )
-
     output_text = getattr(response, "output_text", None)
     if not output_text:
         raise ValueError("Gemini did not return output_text.")
@@ -734,14 +719,17 @@ def classify_announcements(product_key, announcements, results):
 
         matching_result = None
         for result in results:
-            if result.get("isin") == isin and result.get("auction_date") == round_date:
+            if (
+                result.get("isin") == isin
+                and result.get("auction_date") == round_date
+            ):
                 matching_result = result
                 break
 
         if matching_result:
             announcement["status"] = "Published"
-            announcement["matched_result_auction_date"] = matching_result.get(
-                "auction_date"
+            announcement["matched_result_auction_date"] = (
+                matching_result.get("auction_date")
             )
         else:
             same_round_results = [
@@ -758,8 +746,8 @@ def classify_announcements(product_key, announcements, results):
 
         if reopening:
             announcement["reopening_candidate"] = True
-            announcement["reopening_previous_result_date"] = reopening.get(
-                "auction_date"
+            announcement["reopening_previous_result_date"] = (
+                reopening.get("auction_date")
             )
             has_conflict = detect_issue_date_conflict(announcement, reopening)
             if not has_conflict and announcement.get("issue_date"):
@@ -772,6 +760,25 @@ def classify_announcements(product_key, announcements, results):
             announcement.pop("reopening_previous_result_date", None)
 
     return announcements
+
+
+def rebuild_saved_status_baseline(state):
+    """
+    Recalculate statuses from the already-saved announcements/results BEFORE
+    taking the notification comparison snapshot.
+
+    During migration, normalize_announcement intentionally initializes status
+    to Awaiting Results. Without this baseline rebuild, an already-Published
+    or already-Cancelled saved announcement can look like a new transition
+    every time notification tracking is first introduced.
+    """
+    for product_key in SOURCES:
+        product = state["products"][product_key]
+        product["announcements"] = classify_announcements(
+            product_key,
+            product["announcements"],
+            product["results"],
+        )
 
 
 # =========================================================
@@ -803,7 +810,10 @@ def material_result_payload(record):
             "accepted_weighted_avg_yield",
         }:
             number = decimal_value(value)
-            payload[field] = format(number.normalize(), "f") if number is not None else None
+            payload[field] = (
+                format(number.normalize(), "f")
+                if number is not None else None
+            )
         else:
             payload[field] = clean_text(value)
     return payload
@@ -858,10 +868,6 @@ def make_notification_event(event_type, product_key, identity, payload=None):
         "product": product_key,
         "identity": identity,
     }
-
-    # Published and Cancelled are one-time state-transition events.
-    # Updated events include the material payload fingerprint, so a
-    # genuinely different correction creates a distinct event.
     if event_type == "Updated":
         event_core["payload_fingerprint"] = make_hash(payload)
 
@@ -887,8 +893,6 @@ def build_notification_events(previous_products, current_products):
         old_announcements = index_announcements(previous_product)
         new_announcements = index_announcements(current_product)
 
-        # Only existing announcements can generate Published/Cancelled
-        # transitions. Newly discovered records are not treated as alerts.
         for identity, current in new_announcements.items():
             previous = old_announcements.get(identity)
             if previous is None:
@@ -908,7 +912,6 @@ def build_notification_events(previous_products, current_products):
                         ),
                     },
                 ))
-
             elif old_status != "Cancelled" and new_status == "Cancelled":
                 events.append(make_notification_event(
                     "Cancelled", product_key, identity,
@@ -921,9 +924,6 @@ def build_notification_events(previous_products, current_products):
         old_results = index_results(previous_product)
         new_results = index_results(current_product)
 
-        # UPDATE is only generated when a previously existing result changes
-        # in one or more material fields. Newly discovered results are
-        # announced through the Published transition, not as UPDATE.
         for identity, current_result in new_results.items():
             previous_result = old_results.get(identity)
             if previous_result is None:
@@ -931,7 +931,6 @@ def build_notification_events(previous_products, current_products):
 
             old_payload = material_result_payload(previous_result)
             new_payload = material_result_payload(current_result)
-
             if old_payload != new_payload:
                 events.append(make_notification_event(
                     "Updated",
@@ -975,9 +974,7 @@ def process_dry_run_notifications(state, previous_products):
         if event_id in previewed:
             continue
 
-        # Previewing is recorded separately from sending. This prevents
-        # repeated dry-run output but does NOT mark anything as Telegram-sent.
-        preview_record = {
+        previewed[event_id] = {
             "event_type": event["event_type"],
             "product_key": event["product_key"],
             "identity": event["identity"],
@@ -986,7 +983,6 @@ def process_dry_run_notifications(state, previous_products):
             "telegram_sent": False,
             "payload": event["payload"],
         }
-        previewed[event_id] = preview_record
         new_events.append(event)
 
     notification_state["last_dry_run_at"] = now_utc()
@@ -1087,7 +1083,6 @@ def validate_state(state):
         for record in product["announcements"] + product["results"]:
             if not isinstance(record, dict):
                 raise ValueError(f"Invalid record in {product_key}")
-
             for key, value in record.items():
                 if key.endswith("_mio") and value is not None:
                     if decimal_value(value) is None:
@@ -1144,7 +1139,6 @@ def print_report(state):
         for announcement in announcements:
             status = announcement.get("status", "Awaiting Results")
             status_counts[status] = status_counts.get(status, 0) + 1
-
             print(
                 "  ",
                 announcement.get("isin"),
@@ -1195,7 +1189,13 @@ def main():
     print("Loading and migrating saved auction history...")
     state = load_state()
 
-    # Keep an immutable before-image for event transition detection.
+    # CRITICAL: reconstruct the saved status baseline before comparing.
+    # Migration normalizes announcement status to Awaiting Results; status
+    # must be recalculated from the saved results first, otherwise existing
+    # Published/Cancelled records can be falsely reported as new events.
+    print("Rebuilding saved notification comparison baseline...")
+    rebuild_saved_status_baseline(state)
+
     previous_products = copy.deepcopy(state.get("products", {}))
 
     print("Requesting current data from Gemini...")
