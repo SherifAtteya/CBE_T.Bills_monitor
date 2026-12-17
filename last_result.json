@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-17T06:08:37Z",
+  "updated_at": "2026-12-17T06:21:16Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -754,7 +754,7 @@
           "auction_round_date": "2026-12-21",
           "auction_date": null,
           "submission_deadline": "2026-12-21",
-          "issue_date": null,
+          "issue_date": "2026-12-22",
           "maturity_date": "2029-12-15",
           "announced_amount_mio": "20000.0",
           "coupon": "24.788",
@@ -766,15 +766,7 @@
           "status": "Awaiting Results",
           "reopening_previous_result_date": "2026-12-14",
           "reopening_evidence": null,
-          "issue_date_conflict_reported": "2022-12-22",
-          "issue_date_conflict": {
-            "status": "Needs Verification",
-            "reported_issue_date": "2022-12-22",
-            "trusted_reference_issue_date": "2026-12-15",
-            "reference_auction_date": "2026-12-14",
-            "difference_days": 1454,
-            "reason": "The reported issue date is more than one year earlier than the issue date in the previous published result for the same ISIN and maturity. Verification against the official CBE source is required."
-          }
+          "issue_date_conflict_reported": "2022-12-22"
         }
       ],
       "results": [
@@ -1069,5 +1061,5 @@
       "results": []
     }
   },
-  "page_last_updated": "16 Dec 2026"
+  "page_last_updated": "2026-12-16"
 }
