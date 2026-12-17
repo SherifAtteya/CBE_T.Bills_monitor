@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-17T21:37:42Z",
+  "updated_at": "2026-12-17T22:14:03Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -1012,7 +1012,7 @@
           "auction_date": "2026-03-30",
           "coupon": null,
           "return_formula": null,
-          "reopening_evidence": "Type (New / Reopening) R",
+          "reopening_evidence": "Type: R",
           "status": "Awaiting Results",
           "announced_amount": 8000000000,
           "instrument_type": "T.Bonds",
@@ -1264,7 +1264,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-17T21:37:42Z"
+    "last_dry_run_at": "2026-12-17T22:14:03Z"
   },
   "page_last_updated": "2026-12-17"
 }
