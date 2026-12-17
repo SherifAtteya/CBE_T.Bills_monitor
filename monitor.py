@@ -1,12 +1,433 @@
+import os
+import re
+import json
+import hashlib
+from datetime import datetime, date
+from decimal import Decimal, InvalidOperation
+from google import genai
+
+# =========================================================
+# CONFIGURATION
+# =========================================================
+
+MODEL = "gemini-3.5-flash-lite"
+STATE_FILE = "last_result.json"
+SCHEMA_VERSION = 3
+
+SOURCES = {
+    "t_bills": "https://www.cbe.org.eg/en/auctions/egp-t-bills",
+    "bonds_fixed": "https://www.cbe.org.eg/en/auctions/egp-t-bonds-fixed-coupon",
+    "bonds_frn": "https://www.cbe.org.eg/en/auctions/egp-t-bonds-frn",
+    "bonds_zero": "https://www.cbe.org.eg/en/auctions/egp-t-bonds-zero-coupon",
+    "sukuk_fixed": "https://www.cbe.org.eg/en/auctions/egp-fixed-sukuk",
+    "sukuk_floating": "https://www.cbe.org.eg/en/auctions/egp-floating-sukuk",
+}
+
+PRODUCT_NAMES = {
+    "t_bills": "EGP Treasury Bills",
+    "bonds_fixed": "EGP Treasury Bonds - Fixed Coupon",
+    "bonds_frn": "EGP Treasury Bonds - Floating Rate Notes",
+    "bonds_zero": "EGP Treasury Bonds - Zero Coupon",
+    "sukuk_fixed": "EGP Fixed Sukuk",
+    "sukuk_floating": "EGP Floating Sukuk",
+}
+
+ANNOUNCEMENT_FIELDS = [
+    "isin",
+    "tenor",
+    "auction_round_date",
+    "auction_date",
+    "submission_deadline",
+    "issue_date",
+    "maturity_date",
+    "announced_amount_mio",
+    "coupon",
+    "benchmark",
+    "indicative_spread",
+    "return_rate",
+    "return_formula",
+    "reopening_candidate",
+]
+
+RESULT_FIELDS = [
+    "isin",
+    "tenor",
+    "auction_date",
+    "issue_date",
+    "maturity_date",
+    "required_amount_mio",
+    "submitted_amount_mio",
+    "accepted_amount_mio",
+    "accepted_min_yield",
+    "accepted_max_yield",
+    "accepted_weighted_avg_yield",
+    "submitted_number_of_bids",
+    "accepted_number_of_bids",
+    "coupon",
+    "benchmark",
+    "spread",
+    "coupon_at_issuance",
+    "return_rate",
+    "return_formula",
+]
+
+# =========================================================
+# BASIC HELPERS
+# =========================================================
+
+def now_utc():
+    return datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+
+
+def clean_text(value):
+    if value is None:
+        return None
+    value = str(value).strip()
+    if not value or value.lower() in {"none", "null", "n/a", "na", "-", "unknown"}:
+        return None
+    return value
+
+
+def normalize_date(value):
+    value = clean_text(value)
+    if not value:
+        return None
+
+    value = re.sub(
+        r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)[, ]+",
+        "",
+        value,
+        flags=re.IGNORECASE,
+    )
+
+    formats = [
+        "%d/%m/%Y",
+        "%d-%m-%Y",
+        "%Y-%m-%d",
+        "%d %B %Y",
+        "%d %b %Y",
+        "%B %d, %Y",
+        "%b %d, %Y",
+    ]
+
+    for fmt in formats:
+        try:
+            return datetime.strptime(value, fmt).date().isoformat()
+        except ValueError:
+            pass
+
+    match = re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", value)
+    if match:
+        try:
+            return date(
+                int(match.group(3)),
+                int(match.group(2)),
+                int(match.group(1)),
+            ).isoformat()
+        except ValueError:
+            pass
+
+    return value
+
+
+def decimal_value(value):
+    if value is None or isinstance(value, bool):
+        return None
+
+    if isinstance(value, (int, float, Decimal)):
+        try:
+            return Decimal(str(value))
+        except InvalidOperation:
+            return None
+
+    value = str(value).strip()
+    if not value or value.lower() in {"none", "null", "n/a", "na", "-"}:
+        return None
+
+    value = value.replace(",", "").replace("%", "").strip()
+
+    try:
+        return Decimal(value)
+    except InvalidOperation:
+        return None
+
+
+def decimal_string(value):
+    number = decimal_value(value)
+    if number is None:
+        return None
+    return format(number, "f")
+
+
+def normalize_amount_to_mio(value, already_mio=False):
+    """
+    Canonical storage unit is Mio EGP.
+    Legacy fields ending in _mio are already Mio.
+    Unqualified large amounts are treated as full EGP.
+    """
+
+    number = decimal_value(value)
+    if number is None:
+        return None
+
+    if already_mio:
+        return decimal_string(number)
+
+    # CBE auction amounts expressed as full EGP are normally
+    # much larger than 1 million.
+    if abs(number) >= Decimal("1000000"):
+        number = number / Decimal("1000000")
+
+    return decimal_string(number)
+
+
+def normalize_isin(value):
+    value = clean_text(value)
+    return value.upper().replace(" ", "") if value else None
+
+
+def make_hash(value):
+    return hashlib.sha1(value.encode("utf-8")).hexdigest()[:16]
+
+
+def first_value(record, names):
+    for name in names:
+        if name in record and record[name] is not None:
+            value = clean_text(record[name])
+            if value is not None:
+                return record[name]
+    return None
+
+
+def normalize_common_fields(record):
+    record = dict(record or {})
+
+    for key in [
+        "auction_round_date",
+        "auction_date",
+        "submission_deadline",
+        "issue_date",
+        "maturity_date",
+        "matched_result_auction_date",
+    ]:
+        if key in record:
+            record[key] = normalize_date(record.get(key))
+
+    if "isin" in record:
+        record["isin"] = normalize_isin(record.get("isin"))
+
+    if "tenor" in record:
+        record["tenor"] = clean_text(record.get("tenor"))
+
+    return record
+
+
+# =========================================================
+# RECORD NORMALIZATION
+# =========================================================
+
+def normalize_announcement(raw):
+    raw = normalize_common_fields(raw)
+
+    result = dict(raw)
+
+    # Legacy and current field-name compatibility.
+    result["announced_amount_mio"] = normalize_amount_to_mio(
+        first_value(raw, [
+            "announced_amount_mio",
+            "announced_amount",
+            "required_amount_mio",
+            "required_amount",
+        ]),
+        already_mio=("announced_amount_mio" in raw or "required_amount_mio" in raw),
+    )
+
+    result["auction_round_date"] = normalize_date(
+        first_value(raw, ["auction_round_date", "auction_date"])
+    )
+
+    result["auction_date"] = normalize_date(raw.get("auction_date"))
+    result["submission_deadline"] = normalize_date(raw.get("submission_deadline"))
+    result["issue_date"] = normalize_date(raw.get("issue_date"))
+    result["maturity_date"] = normalize_date(raw.get("maturity_date"))
+
+    result["isin"] = normalize_isin(raw.get("isin"))
+
+    for key in [
+        "coupon",
+        "benchmark",
+        "indicative_spread",
+        "return_rate",
+        "return_formula",
+    ]:
+        result[key] = clean_text(raw.get(key))
+
+    result["reopening_candidate"] = bool(raw.get("reopening_candidate", False))
+    result["status"] = "Awaiting Results"
+
+    return result
+
+
+def normalize_result(raw):
+    raw = normalize_common_fields(raw)
+
+    result = dict(raw)
+
+    amount_fields = {
+        "required_amount_mio": [
+            "required_amount_mio",
+            "required_amount",
+        ],
+        "submitted_amount_mio": [
+            "submitted_amount_mio",
+            "submitted_amount",
+        ],
+        "accepted_amount_mio": [
+            "accepted_amount_mio",
+            "accepted_amount",
+        ],
+    }
+
+    for target, aliases in amount_fields.items():
+        source = first_value(raw, aliases)
+        already_mio = any(
+            name.endswith("_mio") and name in raw and raw[name] is not None
+            for name in aliases
+        )
+        result[target] = normalize_amount_to_mio(
+            source,
+            already_mio=already_mio,
+        )
+
+    numeric_aliases = {
+        "accepted_min_yield": ["accepted_min_yield", "accepted_min"],
+        "accepted_max_yield": ["accepted_max_yield", "accepted_max"],
+        "accepted_weighted_avg_yield": [
+            "accepted_weighted_avg_yield",
+            "accepted_avg",
+        ],
+        "submitted_number_of_bids": [
+            "submitted_number_of_bids",
+            "submitted_bids",
+        ],
+        "accepted_number_of_bids": [
+            "accepted_number_of_bids",
+            "accepted_bids",
+        ],
+    }
+
+    for target, aliases in numeric_aliases.items():
+        result[target] = decimal_string(first_value(raw, aliases))
+
+    result["auction_date"] = normalize_date(
+        first_value(raw, ["auction_date", "auction_round_date"])
+    )
+    result["issue_date"] = normalize_date(raw.get("issue_date"))
+    result["maturity_date"] = normalize_date(raw.get("maturity_date"))
+    result["isin"] = normalize_isin(raw.get("isin"))
+
+    for key in [
+        "coupon",
+        "benchmark",
+        "spread",
+        "coupon_at_issuance",
+        "return_rate",
+        "return_formula",
+    ]:
+        result[key] = clean_text(raw.get(key))
+
+    return result
+
+
+# =========================================================
+# RECORD MATCHING AND MERGING
+# =========================================================
+
+def announcement_match(a, b):
+    if a.get("isin") and b.get("isin") and a["isin"] != b["isin"]:
+        return False
+
+    if a.get("isin") and b.get("isin"):
+        # Different issue dates may indicate different reopenings.
+        if a.get("issue_date") and b.get("issue_date"):
+            return (
+                a["isin"] == b["isin"]
+                and a["issue_date"] == b["issue_date"]
+                and (
+                    not a.get("maturity_date")
+                    or not b.get("maturity_date")
+                    or a["maturity_date"] == b["maturity_date"]
+                )
+            )
+
+        # If one record is incomplete, merge it with the matching ISIN
+        # instead of creating a duplicate.
+        return a["isin"] == b["isin"]
+
+    return False
+
+
+def result_match(a, b):
+    if a.get("isin") and b.get("isin") and a["isin"] != b["isin"]:
+        return False
+
+    if a.get("isin") and b.get("isin"):
+        if a.get("auction_date") and b.get("auction_date"):
+            return (
+                a["isin"] == b["isin"]
+                and a["auction_date"] == b["auction_date"]
+            )
+
+        if a.get("issue_date") and b.get("issue_date"):
+            return (
+                a["isin"] == b["isin"]
+                and a["issue_date"] == b["issue_date"]
+            )
+
+        return a["isin"] == b["isin"]
+
+    return False
+
+
+def merge_fields(old, new):
+    """
+    Never replace a known value with None or an empty value.
+    Prefer the record containing more useful information.
+    """
+
+    merged = dict(old)
+
+    for key, value in new.items():
+        if value is None:
+            continue
+
+        if isinstance(value, str) and not value.strip():
+            continue
+
+        if key == "status":
+            continue
+
+        if key == "reopening_candidate":
+            merged[key] = bool(merged.get(key)) or bool(value)
+            continue
+
+        merged[key] = value
+
+    return merged
+
+
 def merge_record_list(existing, incoming, matcher, normalizer):
     output = []
 
-    def add_or_merge(item):
+    for item in existing or []:
+        if isinstance(item, dict):
+            output.append(normalizer(item))
+
+    for item in incoming or []:
         if not isinstance(item, dict):
-            return
+            continue
 
         new_record = normalizer(item)
-
         matched_index = None
 
         for index, old_record in enumerate(output):
@@ -22,12 +443,547 @@ def merge_record_list(existing, incoming, matcher, normalizer):
                 new_record,
             )
 
-    # First deduplicate existing saved records.
-    for item in existing or []:
-        add_or_merge(item)
-
-    # Then merge newly extracted records.
-    for item in incoming or []:
-        add_or_merge(item)
-
     return output
+
+
+# =========================================================
+# STATE MIGRATION
+# =========================================================
+
+def empty_product():
+    return {
+        "announcements": [],
+        "results": [],
+    }
+
+
+def ensure_products(state):
+    products = state.get("products")
+    if not isinstance(products, dict):
+        products = {}
+
+    for product_key in SOURCES:
+        if not isinstance(products.get(product_key), dict):
+            products[product_key] = empty_product()
+
+        products[product_key].setdefault("announcements", [])
+        products[product_key].setdefault("results", [])
+
+    state["products"] = products
+
+
+def extract_legacy_sources(snapshot):
+    """
+    Supports both:
+    - old state with sources directly
+    - old snapshots containing sources
+    """
+
+    if not isinstance(snapshot, dict):
+        return {}
+
+    if isinstance(snapshot.get("sources"), dict):
+        return snapshot["sources"]
+
+    if any(key in snapshot for key in SOURCES):
+        return snapshot
+
+    return {}
+
+
+def migrate_snapshot_into_products(state, snapshot):
+    legacy_sources = extract_legacy_sources(snapshot)
+
+    for product_key in SOURCES:
+        old_product = legacy_sources.get(product_key)
+
+        if not isinstance(old_product, dict):
+            continue
+
+        target = state["products"][product_key]
+
+        announcements = old_product.get("announcements", [])
+        results = old_product.get("results", [])
+
+        target["announcements"] = merge_record_list(
+            target["announcements"],
+            announcements,
+            announcement_match,
+            normalize_announcement,
+        )
+
+        target["results"] = merge_record_list(
+            target["results"],
+            results,
+            result_match,
+            normalize_result,
+        )
+
+
+def load_state():
+    if not os.path.exists(STATE_FILE):
+        state = {
+            "schema_version": SCHEMA_VERSION,
+            "created_at": now_utc(),
+            "updated_at": now_utc(),
+            "legacy_snapshots": [],
+            "products": {},
+        }
+        ensure_products(state)
+        return state
+
+    with open(STATE_FILE, "r", encoding="utf-8") as file:
+        old_state = json.load(file)
+
+    if not isinstance(old_state, dict):
+        old_state = {}
+
+    state = {
+        "schema_version": SCHEMA_VERSION,
+        "created_at": old_state.get("created_at", now_utc()),
+        "updated_at": old_state.get("updated_at", now_utc()),
+        "legacy_snapshots": old_state.get("legacy_snapshots", []),
+        "products": old_state.get("products", {}),
+    }
+
+    ensure_products(state)
+
+    # If this is an old-format state, preserve the complete original
+    # object as a backup before migrating it.
+    if "sources" in old_state:
+        state["legacy_snapshots"].append(old_state)
+
+    # Always migrate every available legacy snapshot.
+    for snapshot in state["legacy_snapshots"]:
+        migrate_snapshot_into_products(state, snapshot)
+
+    # Also migrate a top-level old-style structure if present.
+    migrate_snapshot_into_products(state, old_state)
+
+    return state
+
+
+# =========================================================
+# GEMINI EXTRACTION
+# =========================================================
+
+def build_prompt():
+    source_list = "\n".join(
+        f"- {key}: {url}" for key, url in SOURCES.items()
+    )
+
+    return f"""
+You are extracting official Egyptian Central Bank auction data.
+
+Read the six official URLs below using URL Context.
+Do not use memory or guess missing values.
+
+OFFICIAL SOURCES:
+{source_list}
+
+Return ONLY valid JSON. No Markdown and no commentary.
+
+Required top-level structure:
+{{
+  "page_last_updated": "date or null",
+  "products": {{
+    "t_bills": {{
+      "announcements": [],
+      "results": []
+    }},
+    "bonds_fixed": {{
+      "announcements": [],
+      "results": []
+    }},
+    "bonds_frn": {{
+      "announcements": [],
+      "results": []
+    }},
+    "bonds_zero": {{
+      "announcements": [],
+      "results": []
+    }},
+    "sukuk_fixed": {{
+      "announcements": [],
+      "results": []
+    }},
+    "sukuk_floating": {{
+      "announcements": [],
+      "results": []
+    }}
+  }}
+}}
+
+For EVERY announcement, extract these fields when actually published:
+isin, tenor, auction_round_date, auction_date, submission_deadline,
+issue_date, maturity_date, announced_amount_mio, coupon, benchmark,
+indicative_spread, return_rate, return_formula.
+
+For EVERY result, extract:
+isin, tenor, auction_date, issue_date, maturity_date,
+required_amount_mio, submitted_amount_mio, accepted_amount_mio,
+accepted_min_yield, accepted_max_yield,
+accepted_weighted_avg_yield,
+submitted_number_of_bids, accepted_number_of_bids,
+coupon, benchmark, spread, coupon_at_issuance,
+return_rate, return_formula.
+
+IMPORTANT DATE RULES:
+1. Keep auction_round_date, auction_date, and submission_deadline separate.
+2. Never assume the submission deadline is the auction date.
+3. Do not invent dates.
+4. Use YYYY-MM-DD when possible.
+5. A result from an earlier auction is historical, not a result for a newer round.
+6. Do not match results only because tenor or maturity is similar.
+
+IMPORTANT AMOUNT RULES:
+1. Every monetary amount field ending in _mio MUST be expressed in Mio EGP.
+2. If the source gives full EGP, divide by 1,000,000.
+3. Preserve decimals when converting.
+4. Do not put full EGP in a field ending in _mio.
+5. If the amount is not available, use null.
+
+IMPORTANT PRODUCT RULES:
+1. Fixed coupon bonds: keep coupon separate from yield.
+2. FRN: keep benchmark, spread, and coupon_at_issuance separate.
+3. Zero coupon bonds: do not invent a coupon.
+4. Fixed sukuk: extract return_rate.
+5. Floating sukuk: extract return_rate and return_formula if published.
+6. Do not mix coupon, yield, and sukuk return.
+
+IMPORTANT HISTORY RULES:
+1. Include currently published announcements and results.
+2. Do not invent a result for an announcement.
+3. Do not classify an announcement as Cancelled.
+4. Do not treat an empty results page as proof of cancellation.
+5. Reopenings may retain the same ISIN and maturity but have a new auction round.
+6. Treasury bonds and sovereign sukuk can be reopenings.
+7. T-Bills can be reopenings only for 364-day bills.
+8. Do not mistake a historical result for the current auction result.
+
+Use null for unavailable fields and empty arrays when no records are published.
+"""
+
+
+def extract_json(text):
+    if not text:
+        raise ValueError("Gemini returned an empty response.")
+
+    text = text.strip()
+
+    text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s*```$", "", text)
+
+    start = text.find("{")
+    end = text.rfind("}")
+
+    if start < 0 or end < start:
+        raise ValueError("Gemini response does not contain a JSON object.")
+
+    return json.loads(text[start:end + 1])
+
+
+def get_gemini_data():
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is missing.")
+
+    client = genai.Client(api_key=api_key)
+
+    print("Requesting all six CBE auction sources from Gemini...")
+
+    response = client.interactions.create(
+        model=MODEL,
+        input=build_prompt(),
+        tools=[{"type": "url_context"}],
+        store=False,
+    )
+
+    output_text = getattr(response, "output_text", None)
+
+    if not output_text:
+        raise ValueError("Gemini did not return output_text.")
+
+    data = extract_json(output_text)
+
+    if not isinstance(data.get("products"), dict):
+        raise ValueError("Gemini response is missing the products object.")
+
+    return data
+
+
+# =========================================================
+# AUCTION STATUS AND REOPENING
+# =========================================================
+
+def find_previous_reopening(product_key, announcement, results):
+    isin = announcement.get("isin")
+    maturity = announcement.get("maturity_date")
+    round_date = announcement.get("auction_round_date")
+
+    if not isin or not maturity or not round_date:
+        return None
+
+    if product_key == "t_bills":
+        tenor = (announcement.get("tenor") or "").lower()
+        if "364" not in tenor:
+            return None
+
+    if product_key not in {
+        "t_bills",
+        "bonds_fixed",
+        "bonds_frn",
+        "bonds_zero",
+        "sukuk_fixed",
+        "sukuk_floating",
+    }:
+        return None
+
+    candidates = []
+
+    for result in results:
+        if result.get("isin") != isin:
+            continue
+
+        if result.get("maturity_date") != maturity:
+            continue
+
+        previous_date = result.get("auction_date")
+        if not previous_date:
+            continue
+
+        if previous_date < round_date:
+            candidates.append(result)
+
+    if not candidates:
+        return None
+
+    candidates.sort(
+        key=lambda item: item.get("auction_date") or "",
+        reverse=True,
+    )
+
+    return candidates[0]
+
+
+def classify_announcements(product_key, announcements, results):
+    for announcement in announcements:
+        announcement["status"] = "Awaiting Results"
+        announcement.pop("matched_result_auction_date", None)
+
+        round_date = announcement.get("auction_round_date")
+        isin = announcement.get("isin")
+
+        if not round_date:
+            continue
+
+        matching_result = None
+
+        for result in results:
+            if result.get("isin") != isin:
+                continue
+
+            if result.get("auction_date") == round_date:
+                matching_result = result
+                break
+
+        if matching_result:
+            announcement["status"] = "Published"
+            announcement["matched_result_auction_date"] = (
+                matching_result.get("auction_date")
+            )
+            continue
+
+        # Cancellation is only considered when another result exists
+        # for the same product and exact auction round.
+        same_round_results = [
+            result for result in results
+            if result.get("auction_date") == round_date
+        ]
+
+        if same_round_results:
+            announcement["status"] = "Cancelled"
+
+        reopening = find_previous_reopening(
+            product_key,
+            announcement,
+            results,
+        )
+
+        if reopening:
+            announcement["reopening_candidate"] = True
+            announcement["reopening_previous_result_date"] = (
+                reopening.get("auction_date")
+            )
+
+    return announcements
+
+
+# =========================================================
+# UPDATE AND SAVE
+# =========================================================
+
+def update_history(state, extracted):
+    products = state["products"]
+
+    extracted_products = extracted.get("products", {})
+
+    for product_key in SOURCES:
+        incoming = extracted_products.get(product_key, {})
+
+        if not isinstance(incoming, dict):
+            incoming = {}
+
+        target = products[product_key]
+
+        target["announcements"] = merge_record_list(
+            target["announcements"],
+            incoming.get("announcements", []),
+            announcement_match,
+            normalize_announcement,
+        )
+
+        target["results"] = merge_record_list(
+            target["results"],
+            incoming.get("results", []),
+            result_match,
+            normalize_result,
+        )
+
+        target["announcements"] = classify_announcements(
+            product_key,
+            target["announcements"],
+            target["results"],
+        )
+
+    state["schema_version"] = SCHEMA_VERSION
+    state["updated_at"] = now_utc()
+    state["page_last_updated"] = extracted.get("page_last_updated")
+
+    return state
+
+
+def save_state(state):
+    temporary_file = STATE_FILE + ".tmp"
+
+    with open(temporary_file, "w", encoding="utf-8") as file:
+        json.dump(
+            state,
+            file,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+    os.replace(temporary_file, STATE_FILE)
+
+
+# =========================================================
+# VALIDATION AND REPORT
+# =========================================================
+
+def validate_state(state):
+    if state.get("schema_version") != SCHEMA_VERSION:
+        raise ValueError("Unexpected schema version.")
+
+    for product_key in SOURCES:
+        product = state["products"].get(product_key)
+
+        if not isinstance(product, dict):
+            raise ValueError(f"Missing product: {product_key}")
+
+        if not isinstance(product.get("announcements"), list):
+            raise ValueError(f"Invalid announcements: {product_key}")
+
+        if not isinstance(product.get("results"), list):
+            raise ValueError(f"Invalid results: {product_key}")
+
+        for record in product["announcements"] + product["results"]:
+            if not isinstance(record, dict):
+                raise ValueError(f"Invalid record in {product_key}")
+
+            for key in record:
+                if key.endswith("_mio") and record[key] is not None:
+                    if decimal_value(record[key]) is None:
+                        raise ValueError(
+                            f"Invalid Mio amount in {product_key}: {key}"
+                        )
+
+
+def print_report(state):
+    total_announcements = 0
+    total_results = 0
+    status_counts = {}
+
+    print("\n========== CBE MONITOR REPORT ==========")
+
+    for product_key in SOURCES:
+        product = state["products"][product_key]
+        announcements = product["announcements"]
+        results = product["results"]
+
+        total_announcements += len(announcements)
+        total_results += len(results)
+
+        print(f"\n{PRODUCT_NAMES[product_key]}")
+        print(f"Announcements: {len(announcements)}")
+        print(f"Results: {len(results)}")
+
+        for announcement in announcements:
+            status = announcement.get("status", "Awaiting Results")
+            status_counts[status] = status_counts.get(status, 0) + 1
+
+            print(
+                "  ",
+                announcement.get("isin"),
+                "| Round:",
+                announcement.get("auction_round_date"),
+                "| Deadline:",
+                announcement.get("submission_deadline"),
+                "| Status:",
+                status,
+                "| Reopening:",
+                announcement.get("reopening_candidate", False),
+            )
+
+    print("\n========== SUMMARY ==========")
+    print("Schema version:", state.get("schema_version"))
+    print("Current announcements:", total_announcements)
+    print("Historical/current results:", total_results)
+    print("Status summary:", status_counts)
+    print("Legacy snapshots preserved:", len(state.get("legacy_snapshots", [])))
+    print("State updated:", state.get("updated_at"))
+    print("\nNO TELEGRAM MESSAGES SENT")
+
+
+# =========================================================
+# MAIN
+# =========================================================
+
+def main():
+    print("Loading and migrating saved auction history...")
+
+    state = load_state()
+
+    print("Requesting current data from Gemini...")
+    extracted = get_gemini_data()
+
+    print("Merging new data with saved history...")
+    state = update_history(state, extracted)
+
+    print("Validating complete monitoring state...")
+    validate_state(state)
+
+    print("Saving monitoring state...")
+    save_state(state)
+
+    print_report(state)
+
+    print("\nSUCCESS: All six sources processed and state saved.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print("\nERROR:", str(error))
+        raise
