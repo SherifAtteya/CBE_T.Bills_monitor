@@ -1,9 +1,10 @@
 
+
 import os
 import re
 import json
 import hashlib
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from decimal import Decimal, InvalidOperation
 from google import genai
 
@@ -77,7 +78,12 @@ RESULT_FIELDS = [
 # =========================================================
 
 def now_utc():
-    return datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+    return (
+        datetime.now(timezone.utc)
+        .replace(microsecond=0)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )
 
 
 def clean_text(value):
@@ -92,6 +98,21 @@ def clean_text(value):
         return None
 
     return value
+
+
+def normalize_boolean(value):
+    if isinstance(value, bool):
+        return value
+
+    if value is None:
+        return False
+
+    if isinstance(value, (int, float)):
+        return value != 0
+
+    value = str(value).strip().lower()
+
+    return value in {"true", "yes", "1", "y"}
 
 
 def normalize_date(value):
@@ -173,12 +194,6 @@ def decimal_string(value):
 
 
 def normalize_amount_to_mio(value, already_mio=False):
-    """
-    Canonical storage unit is Mio EGP.
-    Legacy fields ending in _mio are already Mio.
-    Unqualified large amounts are treated as full EGP.
-    """
-
     number = decimal_value(value)
 
     if number is None:
@@ -224,6 +239,7 @@ def normalize_common_fields(record):
         "issue_date",
         "maturity_date",
         "matched_result_auction_date",
+        "reopening_previous_result_date",
     ]:
         if key in record:
             record[key] = normalize_date(record.get(key))
@@ -259,14 +275,26 @@ def normalize_announcement(raw):
         ),
     )
 
+    # IMPORTANT:
+    # auction_round_date is the operational round identifier.
+    # If it is missing, use the published submission deadline.
+    # Do NOT copy this value into auction_date.
+
     result["auction_round_date"] = normalize_date(
-        first_value(raw, ["auction_round_date", "auction_date"])
+        first_value(raw, ["auction_round_date"])
+        or first_value(raw, ["submission_deadline"])
+        or first_value(raw, ["auction_date"])
     )
 
-    result["auction_date"] = normalize_date(raw.get("auction_date"))
+    # Keep the actual auction date separate.
+    result["auction_date"] = normalize_date(
+        raw.get("auction_date")
+    )
+
     result["submission_deadline"] = normalize_date(
         raw.get("submission_deadline")
     )
+
     result["issue_date"] = normalize_date(raw.get("issue_date"))
     result["maturity_date"] = normalize_date(raw.get("maturity_date"))
 
@@ -281,9 +309,10 @@ def normalize_announcement(raw):
     ]:
         result[key] = clean_text(raw.get(key))
 
-    result["reopening_candidate"] = bool(
-        raw.get("reopening_candidate", False)
+    result["reopening_candidate"] = normalize_boolean(
+        raw.get("reopening_candidate")
     )
+
     result["status"] = "Awaiting Results"
 
     return result
@@ -350,9 +379,12 @@ def normalize_result(raw):
     for target, aliases in numeric_aliases.items():
         result[target] = decimal_string(first_value(raw, aliases))
 
+    # A result's auction_date must remain its actual published date.
+    # Never substitute an announcement deadline here.
     result["auction_date"] = normalize_date(
-        first_value(raw, ["auction_date", "auction_round_date"])
+        first_value(raw, ["auction_date"])
     )
+
     result["issue_date"] = normalize_date(raw.get("issue_date"))
     result["maturity_date"] = normalize_date(raw.get("maturity_date"))
     result["isin"] = normalize_isin(raw.get("isin"))
@@ -384,7 +416,7 @@ def announcement_match(a, b):
     round_a = a.get("auction_round_date")
     round_b = b.get("auction_round_date")
 
-    # If both auction rounds are known, they must be identical.
+    # Different known rounds are always separate announcements.
     if round_a and round_b:
         return round_a == round_b
 
@@ -394,19 +426,15 @@ def announcement_match(a, b):
     maturity_a = a.get("maturity_date")
     maturity_b = b.get("maturity_date")
 
-    # Never merge records with conflicting known issue dates.
     if issue_a and issue_b and issue_a != issue_b:
         return False
 
-    # Never merge records with conflicting known maturity dates.
     if maturity_a and maturity_b and maturity_a != maturity_b:
         return False
 
-    # If issue dates match, this is the same announcement.
     if issue_a and issue_b and issue_a == issue_b:
         return True
 
-    # If issue date is missing, matching maturity can help identify it.
     if maturity_a and maturity_b and maturity_a == maturity_b:
         return True
 
@@ -436,11 +464,6 @@ def result_match(a, b):
 
 
 def merge_fields(old, new):
-    """
-    Never replace a known value with None or an empty value.
-    Prefer the record containing more useful information.
-    """
-
     merged = dict(old)
 
     for key, value in new.items():
@@ -455,7 +478,8 @@ def merge_fields(old, new):
 
         if key == "reopening_candidate":
             merged[key] = (
-                bool(merged.get(key)) or bool(value)
+                normalize_boolean(merged.get(key))
+                or normalize_boolean(value)
             )
             continue
 
@@ -488,11 +512,9 @@ def merge_record_list(existing, incoming, matcher, normalizer):
                 new_record,
             )
 
-    # First deduplicate existing saved records.
     for item in existing or []:
         add_or_merge(item)
 
-    # Then merge newly extracted records.
     for item in incoming or []:
         add_or_merge(item)
 
@@ -527,12 +549,6 @@ def ensure_products(state):
 
 
 def extract_legacy_sources(snapshot):
-    """
-    Supports both:
-    - old state with sources directly
-    - old snapshots containing sources
-    """
-
     if not isinstance(snapshot, dict):
         return {}
 
@@ -626,7 +642,8 @@ def build_prompt():
     return f"""
 You are extracting official Egyptian Central Bank auction data.
 
-Read the six official URLs below using URL Context.
+Read all six official URLs below using URL Context.
+Use the actual information published on the CBE pages.
 Do not use memory or guess missing values.
 
 OFFICIAL SOURCES:
@@ -665,10 +682,10 @@ Required top-level structure:
   }}
 }}
 
-For EVERY announcement, extract these fields when actually published:
+For EVERY announcement, extract:
 isin, tenor, auction_round_date, auction_date, submission_deadline,
 issue_date, maturity_date, announced_amount_mio, coupon, benchmark,
-indicative_spread, return_rate, return_formula.
+indicative_spread, return_rate, return_formula, reopening_candidate.
 
 For EVERY result, extract:
 isin, tenor, auction_date, issue_date, maturity_date,
@@ -679,40 +696,113 @@ submitted_number_of_bids, accepted_number_of_bids,
 coupon, benchmark, spread, coupon_at_issuance,
 return_rate, return_formula.
 
-IMPORTANT DATE RULES:
-1. Keep auction_round_date, auction_date, and submission_deadline separate.
-2. Never assume the submission deadline is the auction date.
-3. Do not invent dates.
-4. Use YYYY-MM-DD when possible.
-5. A result from an earlier auction is historical, not a result for a newer round.
-6. Do not match results only because tenor or maturity is similar.
+IMPORTANT ANNOUNCEMENT DATE RULES:
+
+1. Keep auction_round_date, auction_date, and submission_deadline
+   as three separate fields.
+
+2. auction_round_date identifies the announcement's auction round.
+   If the CBE announcement does not explicitly provide a separate
+   auction_round_date, use its published submission_deadline as the
+   operational auction_round_date.
+
+3. This fallback is ONLY for auction_round_date.
+   Never copy submission_deadline into auction_date.
+
+4. auction_date must represent an actual auction date only when
+   explicitly published by the CBE.
+
+5. Never assume that submission_deadline is an actual result date.
+
+6. Do not leave auction_round_date null when a valid
+   submission_deadline is published.
+
+7. Use YYYY-MM-DD dates whenever possible.
+
+8. Do not invent dates.
+
+IMPORTANT REOPENING RULES:
+
+1. Treasury bonds of all types may be reopenings of existing issues.
+
+2. Fixed and floating sovereign sukuk may be reopenings.
+
+3. Treasury bills may be reopenings only for 364-day bills.
+
+4. A reopening may retain the same ISIN and maturity date as an
+   earlier issue, while having a new submission deadline,
+   auction round, and issue date.
+
+5. Do not treat a previous result as the result of a new round.
+
+6. If the current announcement has the same ISIN and maturity date
+   as an earlier published result, and the earlier result's
+   auction_date is before the new auction_round_date, set
+   reopening_candidate to true.
+
+7. Otherwise set reopening_candidate to false unless the CBE
+   explicitly identifies it as a reopening.
+
+8. Do not merge two separate announcements just because they have
+   the same ISIN or maturity date. Their auction rounds must remain
+   separate.
+
+IMPORTANT RESULT MATCHING RULES:
+
+1. A result belongs to a round only when its actual auction_date
+   matches that round's date.
+
+2. Never match a result to a new announcement merely because
+   the ISIN, tenor, or maturity date is the same.
+
+3. A historical result is not a current result.
+
+4. Keep historical results in the results array.
 
 IMPORTANT AMOUNT RULES:
-1. Every monetary amount field ending in _mio MUST be expressed in Mio EGP.
+
+1. Every monetary amount field ending in _mio MUST be expressed
+   in Mio EGP.
+
 2. If the source gives full EGP, divide by 1,000,000.
+
 3. Preserve decimals when converting.
+
 4. Do not put full EGP in a field ending in _mio.
-5. If the amount is not available, use null.
+
+5. If the amount is unavailable, use null.
 
 IMPORTANT PRODUCT RULES:
+
 1. Fixed coupon bonds: keep coupon separate from yield.
+
 2. FRN: keep benchmark, spread, and coupon_at_issuance separate.
+
 3. Zero coupon bonds: do not invent a coupon.
+
 4. Fixed sukuk: extract return_rate.
+
 5. Floating sukuk: extract return_rate and return_formula if published.
+
 6. Do not mix coupon, yield, and sukuk return.
 
-IMPORTANT HISTORY RULES:
-1. Include currently published announcements and results.
-2. Do not invent a result for an announcement.
-3. Do not classify an announcement as Cancelled.
-4. Do not treat an empty results page as proof of cancellation.
-5. Reopenings may retain the same ISIN and maturity but have a new auction round.
-6. Treasury bonds and sovereign sukuk can be reopenings.
-7. T-Bills can be reopenings only for 364-day bills.
-8. Do not mistake a historical result for the current auction result.
+IMPORTANT HISTORY AND STATUS RULES:
 
-Use null for unavailable fields and empty arrays when no records are published.
+1. Include currently published announcements and results.
+
+2. Do not invent a result for an announcement.
+
+3. Do not classify an announcement as Cancelled.
+
+4. Do not treat an empty results page as proof of cancellation.
+
+5. Do not mistake a historical result for a current auction result.
+
+6. Return all available historical results shown on the official pages
+   when they are relevant to identifying previous issues.
+
+Use null for unavailable fields and empty arrays when no records
+are published.
 """
 
 
@@ -815,6 +905,8 @@ def find_previous_reopening(product_key, announcement, results):
         if not previous_date:
             continue
 
+        # Only a result from an earlier auction can establish
+        # a previous issue for the new announcement.
         if previous_date < round_date:
             candidates.append(result)
 
@@ -855,16 +947,19 @@ def classify_announcements(product_key, announcements, results):
             announcement["matched_result_auction_date"] = (
                 matching_result.get("auction_date")
             )
-            continue
 
-        same_round_results = [
-            result for result in results
-            if result.get("auction_date") == round_date
-        ]
+        else:
+            same_round_results = [
+                result for result in results
+                if result.get("auction_date") == round_date
+            ]
 
-        if same_round_results:
-            announcement["status"] = "Cancelled"
+            if same_round_results:
+                announcement["status"] = "Cancelled"
 
+        # Check historical results independently of current status.
+        # An older result can establish a reopening but can never
+        # be treated as the result of the new round.
         reopening = find_previous_reopening(
             product_key,
             announcement,
@@ -1014,6 +1109,8 @@ def print_report(state):
                 status,
                 "| Reopening:",
                 announcement.get("reopening_candidate", False),
+                "| Previous Result:",
+                announcement.get("reopening_previous_result_date"),
             )
 
     print("\n========== SUMMARY ==========")
