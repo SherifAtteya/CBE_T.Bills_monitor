@@ -33,45 +33,6 @@ PRODUCT_NAMES = {
     "sukuk_floating": "EGP Floating Sukuk",
 }
 
-ANNOUNCEMENT_FIELDS = [
-    "isin",
-    "tenor",
-    "auction_round_date",
-    "auction_date",
-    "submission_deadline",
-    "issue_date",
-    "maturity_date",
-    "announced_amount_mio",
-    "coupon",
-    "benchmark",
-    "indicative_spread",
-    "return_rate",
-    "return_formula",
-    "reopening_candidate",
-]
-
-RESULT_FIELDS = [
-    "isin",
-    "tenor",
-    "auction_date",
-    "issue_date",
-    "maturity_date",
-    "required_amount_mio",
-    "submitted_amount_mio",
-    "accepted_amount_mio",
-    "accepted_min_yield",
-    "accepted_max_yield",
-    "accepted_weighted_avg_yield",
-    "submitted_number_of_bids",
-    "accepted_number_of_bids",
-    "coupon",
-    "benchmark",
-    "spread",
-    "coupon_at_issuance",
-    "return_rate",
-    "return_formula",
-]
-
 # =========================================================
 # BASIC HELPERS
 # =========================================================
@@ -274,10 +235,9 @@ def normalize_announcement(raw):
         ),
     )
 
-    # IMPORTANT:
     # auction_round_date is the operational round identifier.
-    # If it is missing, use the published submission deadline.
-    # Do NOT copy this value into auction_date.
+    # If missing, use the published submission deadline.
+    # Never copy this fallback into auction_date.
 
     result["auction_round_date"] = normalize_date(
         first_value(raw, ["auction_round_date"])
@@ -285,7 +245,6 @@ def normalize_announcement(raw):
         or first_value(raw, ["auction_date"])
     )
 
-    # Keep the actual auction date separate.
     result["auction_date"] = normalize_date(
         raw.get("auction_date")
     )
@@ -296,7 +255,6 @@ def normalize_announcement(raw):
 
     result["issue_date"] = normalize_date(raw.get("issue_date"))
     result["maturity_date"] = normalize_date(raw.get("maturity_date"))
-
     result["isin"] = normalize_isin(raw.get("isin"))
 
     for key in [
@@ -305,12 +263,21 @@ def normalize_announcement(raw):
         "indicative_spread",
         "return_rate",
         "return_formula",
+        "reopening_evidence",
     ]:
         result[key] = clean_text(raw.get(key))
 
-    result["reopening_candidate"] = normalize_boolean(
-        raw.get("reopening_candidate")
-    )
+    # Preserve the difference between:
+    # explicit false, explicit true, and missing information.
+    if (
+        "reopening_candidate" in raw
+        and raw.get("reopening_candidate") is not None
+    ):
+        result["reopening_candidate"] = normalize_boolean(
+            raw.get("reopening_candidate")
+        )
+    else:
+        result["reopening_candidate"] = None
 
     result["status"] = "Awaiting Results"
 
@@ -379,7 +346,6 @@ def normalize_result(raw):
         result[target] = decimal_string(first_value(raw, aliases))
 
     # A result's auction_date must remain its actual published date.
-    # Never substitute an announcement deadline here.
     result["auction_date"] = normalize_date(
         first_value(raw, ["auction_date"])
     )
@@ -415,7 +381,6 @@ def announcement_match(a, b):
     round_a = a.get("auction_round_date")
     round_b = b.get("auction_round_date")
 
-    # Different known rounds are always separate announcements.
     if round_a and round_b:
         return round_a == round_b
 
@@ -449,6 +414,7 @@ def result_match(a, b):
 
     # A result must have both ISIN and actual auction date.
     # Never merge results using ISIN alone.
+
     if not isin_a or not isin_b:
         return False
 
@@ -471,11 +437,17 @@ def merge_fields(old, new):
         if key == "status":
             continue
 
+        # An existing issue date is retained when the same record
+        # is updated. This prevents an unreliable extraction from
+        # replacing an already established issue date.
+        if key == "issue_date":
+            if merged.get("issue_date"):
+                continue
+
+        # A new explicit boolean replaces the old boolean.
+        # Do not use OR: true must be correctable to false.
         if key == "reopening_candidate":
-            merged[key] = (
-                normalize_boolean(merged.get(key))
-                or normalize_boolean(value)
-            )
+            merged[key] = normalize_boolean(value)
             continue
 
         merged[key] = value
@@ -567,19 +539,43 @@ def migrate_snapshot_into_products(state, snapshot):
 
         target = state["products"][product_key]
 
-        announcements = old_product.get("announcements", [])
-        results = old_product.get("results", [])
-
         target["announcements"] = merge_record_list(
             target["announcements"],
-            announcements,
+            old_product.get("announcements", []),
             announcement_match,
             normalize_announcement,
         )
 
         target["results"] = merge_record_list(
             target["results"],
-            results,
+            old_product.get("results", []),
+            result_match,
+            normalize_result,
+        )
+
+
+def migrate_products_into_state(state, old_products):
+    if not isinstance(old_products, dict):
+        return
+
+    for product_key in SOURCES:
+        old_product = old_products.get(product_key)
+
+        if not isinstance(old_product, dict):
+            continue
+
+        target = state["products"][product_key]
+
+        target["announcements"] = merge_record_list(
+            target["announcements"],
+            old_product.get("announcements", []),
+            announcement_match,
+            normalize_announcement,
+        )
+
+        target["results"] = merge_record_list(
+            target["results"],
+            old_product.get("results", []),
             result_match,
             normalize_result,
         )
@@ -604,22 +600,35 @@ def load_state():
     if not isinstance(old_state, dict):
         old_state = {}
 
+    legacy_snapshots = old_state.get("legacy_snapshots", [])
+
+    if not isinstance(legacy_snapshots, list):
+        legacy_snapshots = []
+
+    # Start with empty product lists.
+    # First migrate legacy snapshots, which preserve the original
+    # source records. Then merge the newer products section.
     state = {
         "schema_version": SCHEMA_VERSION,
         "created_at": old_state.get("created_at", now_utc()),
         "updated_at": old_state.get("updated_at", now_utc()),
-        "legacy_snapshots": old_state.get("legacy_snapshots", []),
-        "products": old_state.get("products", {}),
+        "legacy_snapshots": legacy_snapshots,
+        "products": {},
     }
 
     ensure_products(state)
 
-    if "sources" in old_state:
-        state["legacy_snapshots"].append(old_state)
-
     for snapshot in state["legacy_snapshots"]:
         migrate_snapshot_into_products(state, snapshot)
 
+    # Existing products are merged after legacy snapshots.
+    # Existing non-empty issue_date values are protected by merge_fields.
+    migrate_products_into_state(
+        state,
+        old_state.get("products", {}),
+    )
+
+    # Support older state formats with sources at the top level.
     migrate_snapshot_into_products(state, old_state)
 
     return state
@@ -650,37 +659,20 @@ Required top-level structure:
 {{
   "page_last_updated": "date or null",
   "products": {{
-    "t_bills": {{
-      "announcements": [],
-      "results": []
-    }},
-    "bonds_fixed": {{
-      "announcements": [],
-      "results": []
-    }},
-    "bonds_frn": {{
-      "announcements": [],
-      "results": []
-    }},
-    "bonds_zero": {{
-      "announcements": [],
-      "results": []
-    }},
-    "sukuk_fixed": {{
-      "announcements": [],
-      "results": []
-    }},
-    "sukuk_floating": {{
-      "announcements": [],
-      "results": []
-    }}
+    "t_bills": {{"announcements": [], "results": []}},
+    "bonds_fixed": {{"announcements": [], "results": []}},
+    "bonds_frn": {{"announcements": [], "results": []}},
+    "bonds_zero": {{"announcements": [], "results": []}},
+    "sukuk_fixed": {{"announcements": [], "results": []}},
+    "sukuk_floating": {{"announcements": [], "results": []}}
   }}
 }}
 
 For EVERY announcement, extract:
 isin, tenor, auction_round_date, auction_date, submission_deadline,
 issue_date, maturity_date, announced_amount_mio, coupon, benchmark,
-indicative_spread, return_rate, return_formula, reopening_candidate.
+indicative_spread, return_rate, return_formula, reopening_candidate,
+reopening_evidence.
 
 For EVERY result, extract:
 isin, tenor, auction_date, issue_date, maturity_date,
@@ -738,17 +730,25 @@ IMPORTANT REOPENING RULES:
 7. Otherwise set reopening_candidate to false unless the CBE
    explicitly identifies it as a reopening.
 
-8. Do not merge two separate announcements just because they have
-   the same ISIN or maturity date. Their auction rounds must remain
-   separate.
+8. reopening_evidence must contain a short explanation based on
+   explicit wording on the CBE page ONLY when the CBE explicitly
+   identifies the announcement as a reopening.
+   Otherwise use null.
+
+9. Never set reopening_candidate to true merely because the
+   instrument type is eligible for reopening.
+
+10. Do not merge two separate announcements just because they have
+    the same ISIN or maturity date. Their auction rounds must
+    remain separate.
 
 IMPORTANT RESULT MATCHING RULES:
 
 1. A result belongs to a round only when its actual auction_date
    matches that round's date.
 
-2. Never match a result to a new announcement merely because
-   the ISIN, tenor, or maturity date is the same.
+2. Never match a result to a new announcement merely because the
+   ISIN, tenor, or maturity date is the same.
 
 3. A historical result is not a current result.
 
@@ -876,14 +876,7 @@ def find_previous_reopening(product_key, announcement, results):
         if "364" not in tenor:
             return None
 
-    if product_key not in {
-        "t_bills",
-        "bonds_fixed",
-        "bonds_frn",
-        "bonds_zero",
-        "sukuk_fixed",
-        "sukuk_floating",
-    }:
+    if product_key not in SOURCES:
         return None
 
     candidates = []
@@ -900,8 +893,6 @@ def find_previous_reopening(product_key, announcement, results):
         if not previous_date:
             continue
 
-        # Only a result from an earlier auction can establish
-        # a previous issue for the new announcement.
         if previous_date < round_date:
             candidates.append(result)
 
@@ -952,19 +943,37 @@ def classify_announcements(product_key, announcements, results):
             if same_round_results:
                 announcement["status"] = "Cancelled"
 
-        # Check historical results independently of current status.
-        # An older result can establish a reopening but can never
-        # be treated as the result of the new round.
+        # Reopening is established by a matching historical result
+        # OR explicit CBE evidence returned by Gemini.
         reopening = find_previous_reopening(
             product_key,
             announcement,
             results,
         )
 
+        explicit_evidence = clean_text(
+            announcement.get("reopening_evidence")
+        )
+
         if reopening:
             announcement["reopening_candidate"] = True
             announcement["reopening_previous_result_date"] = (
                 reopening.get("auction_date")
+            )
+
+        elif explicit_evidence:
+            announcement["reopening_candidate"] = True
+            announcement.pop(
+                "reopening_previous_result_date",
+                None,
+            )
+
+        else:
+            # Do not trust an unsupported true value.
+            announcement["reopening_candidate"] = False
+            announcement.pop(
+                "reopening_previous_result_date",
+                None,
             )
 
     return announcements
@@ -1100,6 +1109,8 @@ def print_report(state):
                 announcement.get("auction_round_date"),
                 "| Deadline:",
                 announcement.get("submission_deadline"),
+                "| Issue Date:",
+                announcement.get("issue_date"),
                 "| Status:",
                 status,
                 "| Reopening:",
