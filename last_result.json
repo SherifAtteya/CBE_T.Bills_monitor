@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-18T15:59:55Z",
+  "updated_at": "2026-12-18T16:39:10Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -460,7 +460,7 @@
           "tenor_unit": "days",
           "announced_amount_mio": "50000.0",
           "issue_date": "2026-12-22",
-          "maturity_date": "2026-06-22",
+          "maturity_date": "2027-06-22",
           "submission_deadline": "2026-12-17",
           "coupon_rate": null,
           "coupon_at_issuance": null,
@@ -958,7 +958,7 @@
           "auction_date": "2026-12-14",
           "issue_date": "2026-12-15",
           "maturity_date": "2031-11-17",
-          "tenor": "5",
+          "tenor": "5.0",
           "tenor_unit": "years",
           "required_amount_mio": "2000.0",
           "submitted_amount_mio": "3665.65",
@@ -1012,7 +1012,7 @@
           "auction_date": "2026-03-30",
           "coupon": null,
           "return_formula": null,
-          "reopening_evidence": "Type published as R in historical results or subsequent round",
+          "reopening_evidence": "Type: R",
           "status": "Awaiting Results",
           "announced_amount": 8000000000,
           "instrument_type": "T.Bonds",
@@ -1285,7 +1285,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-18T15:59:55Z"
+    "last_dry_run_at": "2026-12-18T16:39:10Z"
   },
-  "page_last_updated": "2026-12-17"
+  "page_last_updated": "17 Dec 2026"
 }
