@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-19T12:18:58Z",
+  "updated_at": "2026-12-19T13:12:47Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -460,7 +460,7 @@
           "tenor_unit": "days",
           "announced_amount_mio": "50000.0",
           "issue_date": "2026-12-22",
-          "maturity_date": "2027-06-22",
+          "maturity_date": "2022-06-22",
           "submission_deadline": "2026-12-17",
           "coupon_rate": null,
           "coupon_at_issuance": null,
@@ -720,7 +720,7 @@
           "tenor": "182",
           "auction_date": "2026-12-17",
           "issue_date": "2026-12-22",
-          "maturity_date": "2027-06-22",
+          "maturity_date": "2022-06-22",
           "required_amount_mio": "50000.0",
           "submitted_amount_mio": "73934.95",
           "accepted_amount_mio": "27958.95",
@@ -1318,10 +1318,31 @@
             "coupon_at_issuance": "24.788"
           }
         }
+      },
+      "6bfd6c65fe827043c19ecb50e4b5907eb16753fffe73c4a07277d518e346efb6": {
+        "event_type": "Updated",
+        "product_key": "t_bills",
+        "identity": "EGT9980M6R15|2026-12-17",
+        "previewed_at": "2026-12-19T13:12:47Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT9980M6R15",
+          "auction_date": "2026-12-17",
+          "changed_fields": [
+            "maturity_date"
+          ],
+          "previous_values": {
+            "maturity_date": "2027-06-22"
+          },
+          "current_values": {
+            "maturity_date": "2022-06-22"
+          }
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-19T12:18:58Z"
+    "last_dry_run_at": "2026-12-19T13:12:47Z"
   },
-  "page_last_updated": "17 Dec 2026"
+  "page_last_updated": "2026-12-17"
 }
