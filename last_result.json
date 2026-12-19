@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-19T00:57:49Z",
+  "updated_at": "2026-12-19T01:51:39Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -456,7 +456,7 @@
       "announcements": [
         {
           "isin": "EGT9980M6R15",
-          "tenor": "182",
+          "tenor": "182 days",
           "tenor_unit": "days",
           "announced_amount_mio": "50000",
           "issue_date": "2026-12-22",
@@ -481,7 +481,7 @@
         },
         {
           "isin": "EGT9980LCR16",
-          "tenor": "364",
+          "tenor": "364 days",
           "tenor_unit": "days",
           "announced_amount_mio": "90000",
           "issue_date": "2026-12-22",
@@ -506,7 +506,7 @@
         },
         {
           "isin": "EGT9980N3R16",
-          "tenor": "91",
+          "tenor": "91 days",
           "tenor_unit": "days",
           "announced_amount_mio": "60000",
           "issue_date": "2026-12-22",
@@ -530,7 +530,7 @@
         },
         {
           "isin": "EGT9980L9R14",
-          "tenor": "273",
+          "tenor": "273 days",
           "tenor_unit": "days",
           "announced_amount_mio": "90000",
           "issue_date": "2026-12-22",
@@ -696,14 +696,14 @@
         },
         {
           "isin": "EGT9980LCR16",
-          "tenor": "364",
+          "tenor": "364 days",
           "auction_date": "2026-12-17",
           "issue_date": "2026-12-22",
           "maturity_date": "2027-12-21",
           "required_amount_mio": "90000",
           "submitted_amount_mio": "113409.75",
           "accepted_amount_mio": "22666.15",
-          "accepted_min_yield": "26",
+          "accepted_min_yield": "26.0",
           "accepted_max_yield": "26.601",
           "accepted_weighted_avg_yield": "26.543",
           "submitted_number_of_bids": "847",
@@ -717,7 +717,7 @@
         },
         {
           "isin": "EGT9980M6R15",
-          "tenor": "182",
+          "tenor": "182 days",
           "auction_date": "2026-12-17",
           "issue_date": "2026-12-22",
           "maturity_date": "2027-06-22",
@@ -794,7 +794,7 @@
         },
         {
           "isin": "EGBGR07431F2",
-          "tenor": "3",
+          "tenor": "3 years",
           "auction_round_date": "2026-12-21",
           "auction_date": null,
           "submission_deadline": "2026-12-21",
@@ -855,7 +855,7 @@
           "auction_date": "2026-12-14",
           "issue_date": "2026-12-15",
           "maturity_date": "2029-12-15",
-          "tenor": "3",
+          "tenor": "3 years",
           "tenor_unit": "years",
           "required_amount_mio": "20000",
           "submitted_amount_mio": "27973.141",
@@ -892,7 +892,7 @@
       "announcements": [
         {
           "isin": "EGBGR07441V8",
-          "tenor": "1.5",
+          "tenor": "1.5 years",
           "tenor_unit": "years",
           "announced_amount_mio": "5000",
           "issue_date": "2026-12-22",
@@ -958,7 +958,7 @@
           "auction_date": "2026-12-14",
           "issue_date": "2026-12-15",
           "maturity_date": "2028-06-15",
-          "tenor": "1.5",
+          "tenor": "1.5 years",
           "tenor_unit": "years",
           "required_amount_mio": "5000",
           "submitted_amount_mio": "4807.25",
@@ -994,7 +994,7 @@
           "auction_date": "2026-12-14",
           "issue_date": "2026-12-15",
           "maturity_date": "2031-11-17",
-          "tenor": "5",
+          "tenor": "5 years",
           "tenor_unit": "years",
           "required_amount_mio": "2000",
           "submitted_amount_mio": "3665.65",
@@ -1031,7 +1031,7 @@
       "announcements": [
         {
           "isin": "EGBGR06721Z5",
-          "tenor": "674",
+          "tenor": "674 days",
           "tenor_unit": "days",
           "announced_amount_mio": "8000",
           "issue_date": "2026-03-31",
@@ -1071,7 +1071,7 @@
           "auction_date": "2026-03-16",
           "issue_date": "2026-03-17",
           "maturity_date": "2028-02-03",
-          "tenor": "688",
+          "tenor": "688 days",
           "tenor_unit": "days",
           "required_amount_mio": "7000",
           "submitted_amount_mio": "3819",
@@ -1108,7 +1108,7 @@
       "announcements": [
         {
           "isin": "EGKGU00111F1",
-          "tenor": "3",
+          "tenor": "3 years",
           "tenor_unit": "years",
           "announced_amount_mio": "1000",
           "issue_date": "2026-11-10",
@@ -1157,7 +1157,7 @@
           "auction_date": "2026-06-22",
           "issue_date": "2026-06-23",
           "maturity_date": "2029-06-16",
-          "tenor": "3",
+          "tenor": "3 years",
           "tenor_unit": "years",
           "required_amount_mio": "1500",
           "submitted_amount_mio": "1817",
@@ -1321,7 +1321,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-19T00:57:49Z"
+    "last_dry_run_at": "2026-12-19T01:51:39Z"
   },
   "page_last_updated": "2026-12-17"
 }
