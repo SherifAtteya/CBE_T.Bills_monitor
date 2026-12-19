@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-18T23:30:45Z",
+  "updated_at": "2026-12-19T00:02:01Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -460,7 +460,7 @@
           "tenor_unit": "days",
           "announced_amount_mio": "50000",
           "issue_date": "2026-12-22",
-          "maturity_date": "2026-06-22",
+          "maturity_date": "2027-06-22",
           "submission_deadline": "2026-12-17",
           "coupon_rate": null,
           "coupon_at_issuance": null,
@@ -703,7 +703,7 @@
           "required_amount_mio": "90000",
           "submitted_amount_mio": "113409.75",
           "accepted_amount_mio": "22666.15",
-          "accepted_min_yield": "26.0",
+          "accepted_min_yield": "26",
           "accepted_max_yield": "26.601",
           "accepted_weighted_avg_yield": "26.543",
           "submitted_number_of_bids": "847",
@@ -966,7 +966,7 @@
           "submitted_min_yield": 26.29,
           "submitted_max_yield": 29.299,
           "submitted_weighted_avg_yield": 27.2957,
-          "accepted_amount_mio": "1830.0",
+          "accepted_amount_mio": "1830",
           "accepted_number_of_bids": "2",
           "accepted_min_yield": "26.29",
           "accepted_max_yield": "26.29",
@@ -1074,12 +1074,12 @@
           "tenor": "688",
           "tenor_unit": "days",
           "required_amount_mio": "7000",
-          "submitted_amount_mio": "3819.0",
+          "submitted_amount_mio": "3819",
           "submitted_number_of_bids": "7",
           "submitted_min_yield": 23.0,
           "submitted_max_yield": 28.001,
           "submitted_weighted_avg_yield": 24.908,
-          "accepted_amount_mio": "450.0",
+          "accepted_amount_mio": "450",
           "accepted_number_of_bids": "3",
           "accepted_min_yield": "23.0",
           "accepted_max_yield": "23.1",
@@ -1160,12 +1160,12 @@
           "tenor": "3",
           "tenor_unit": "years",
           "required_amount_mio": "1500",
-          "submitted_amount_mio": "1817.0",
+          "submitted_amount_mio": "1817",
           "submitted_number_of_bids": "6",
           "submitted_min_yield": 23.1,
           "submitted_max_yield": 28.0,
           "submitted_weighted_avg_yield": 23.698,
-          "accepted_amount_mio": "1200.0",
+          "accepted_amount_mio": "1200",
           "accepted_number_of_bids": "3",
           "accepted_min_yield": "23.1",
           "accepted_max_yield": "23.1",
@@ -1321,7 +1321,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-18T23:30:45Z"
+    "last_dry_run_at": "2026-12-19T00:02:01Z"
   },
   "page_last_updated": null
 }
