@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-19T08:54:26Z",
+  "updated_at": "2026-12-19T09:30:13Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -460,7 +460,7 @@
           "tenor_unit": "days",
           "announced_amount_mio": "50000.0",
           "issue_date": "2026-12-22",
-          "maturity_date": "2027-06-22",
+          "maturity_date": "2026-06-22",
           "submission_deadline": "2026-12-17",
           "coupon_rate": null,
           "coupon_at_issuance": null,
@@ -1321,7 +1321,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-19T08:54:26Z"
+    "last_dry_run_at": "2026-12-19T09:30:13Z"
   },
   "page_last_updated": null
 }
