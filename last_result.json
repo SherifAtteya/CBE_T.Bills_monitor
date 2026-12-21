@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-20T23:43:32Z",
+  "updated_at": "2026-12-21T00:29:31Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -524,9 +524,10 @@
           "coupon": null,
           "return_formula": null,
           "reopening_evidence": null,
-          "status": "Awaiting Results",
+          "status": "Published",
           "announced_amount": "60,000",
-          "status_reason": "Auction session date is not confirmed. No cancellation decision can be made."
+          "status_reason": "Auction session date is not confirmed. No cancellation decision can be made.",
+          "matched_result_auction_date": "2026-12-20"
         },
         {
           "isin": "EGT9980L9R14",
@@ -548,9 +549,10 @@
           "coupon": null,
           "return_formula": null,
           "reopening_evidence": null,
-          "status": "Awaiting Results",
+          "status": "Published",
           "announced_amount": "90,000",
-          "status_reason": "Auction session date is not confirmed. No cancellation decision can be made."
+          "status_reason": "Auction session date is not confirmed. No cancellation decision can be made.",
+          "matched_result_auction_date": "2026-12-20"
         }
       ],
       "results": [
@@ -729,6 +731,48 @@
           "accepted_weighted_avg_yield": "25.909",
           "submitted_number_of_bids": "998",
           "accepted_number_of_bids": "937",
+          "coupon": null,
+          "benchmark": null,
+          "spread": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "return_formula": null
+        },
+        {
+          "isin": "EGT9980N3R16",
+          "tenor": "91",
+          "auction_date": "2026-12-20",
+          "issue_date": "2026-12-22",
+          "maturity_date": "2027-03-23",
+          "required_amount_mio": "60000.0",
+          "submitted_amount_mio": "159632.225",
+          "accepted_amount_mio": "89537.425",
+          "accepted_min_yield": "24.8",
+          "accepted_max_yield": "25.239",
+          "accepted_weighted_avg_yield": "25.161",
+          "submitted_number_of_bids": "2779",
+          "accepted_number_of_bids": "2647",
+          "coupon": null,
+          "benchmark": null,
+          "spread": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "return_formula": null
+        },
+        {
+          "isin": "EGT9980L9R14",
+          "tenor": "273",
+          "auction_date": "2026-12-20",
+          "issue_date": "2026-12-22",
+          "maturity_date": "2027-09-21",
+          "required_amount_mio": "90000.0",
+          "submitted_amount_mio": "208469.775",
+          "accepted_amount_mio": "91080.375",
+          "accepted_min_yield": "26.199",
+          "accepted_max_yield": "26.391",
+          "accepted_weighted_avg_yield": "26.331",
+          "submitted_number_of_bids": "539",
+          "accepted_number_of_bids": "349",
           "coupon": null,
           "benchmark": null,
           "spread": null,
@@ -994,7 +1038,7 @@
           "auction_date": "2026-12-14",
           "issue_date": "2026-12-15",
           "maturity_date": "2031-11-17",
-          "tenor": "5.0",
+          "tenor": "5",
           "tenor_unit": "years",
           "required_amount_mio": "2000.0",
           "submitted_amount_mio": "3665.65",
@@ -1402,10 +1446,36 @@
             "maturity_date": "2027-06-22"
           }
         }
+      },
+      "7074311b619c607e784d149f645444fcaf78b8d4a0120fa53899f3f40b1b571b": {
+        "event_type": "Published",
+        "product_key": "t_bills",
+        "identity": "EGT9980N3R16|2026-12-20",
+        "previewed_at": "2026-12-21T00:29:31Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT9980N3R16",
+          "auction_round_date": "2026-12-20",
+          "matched_result_auction_date": "2026-12-20"
+        }
+      },
+      "d906e3376df68f588da00b60decfa6ec333a15c41e1f0eec2b5a9ea0f1697f9b": {
+        "event_type": "Published",
+        "product_key": "t_bills",
+        "identity": "EGT9980L9R14|2026-12-20",
+        "previewed_at": "2026-12-21T00:29:31Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT9980L9R14",
+          "auction_round_date": "2026-12-20",
+          "matched_result_auction_date": "2026-12-20"
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-20T23:43:32Z"
+    "last_dry_run_at": "2026-12-21T00:29:31Z"
   },
   "page_last_updated": null
 }
