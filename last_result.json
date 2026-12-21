@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-21T15:26:53Z",
+  "updated_at": "2026-12-21T16:20:31Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -972,10 +972,11 @@
           "coupon": null,
           "return_formula": null,
           "reopening_evidence": null,
-          "status": "Awaiting Results",
+          "status": "Published",
           "announced_amount": "5000000000",
           "instrument_type": "FRN",
-          "status_reason": "Auction session date is not confirmed. No cancellation decision can be made."
+          "status_reason": "Auction session date is not confirmed. No cancellation decision can be made.",
+          "matched_result_auction_date": "2026-12-21"
         },
         {
           "isin": "EGBGR07441V8",
@@ -1104,6 +1105,27 @@
           "accepted_bids": 4,
           "instrument_type": "R",
           "auction_round_date": "2026-12-14"
+        },
+        {
+          "isin": "EGBGR07441V8",
+          "tenor": "1.5",
+          "auction_date": "2026-12-21",
+          "issue_date": "2026-12-22",
+          "maturity_date": "2028-06-22",
+          "required_amount_mio": "5000.0",
+          "submitted_amount_mio": "7762.25",
+          "accepted_amount_mio": "4250.0",
+          "accepted_min_yield": "26.45",
+          "accepted_max_yield": "26.55",
+          "accepted_weighted_avg_yield": "26.5498",
+          "submitted_number_of_bids": "11",
+          "accepted_number_of_bids": "6",
+          "coupon": null,
+          "benchmark": "6M T-Bills max rate",
+          "spread": "0.4998",
+          "coupon_at_issuance": "26.5498",
+          "return_rate": null,
+          "return_formula": null
         }
       ]
     },
@@ -1508,10 +1530,23 @@
           "auction_round_date": "2026-12-20",
           "matched_result_auction_date": "2026-12-20"
         }
+      },
+      "47406403323734cf44bd1f4b8ccabe7b06eb5baacbd8c9c57bf1750b92ca0dca": {
+        "event_type": "Published",
+        "product_key": "bonds_frn",
+        "identity": "EGBGR07441V8|2026-12-21",
+        "previewed_at": "2026-12-21T16:20:31Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGBGR07441V8",
+          "auction_round_date": "2026-12-21",
+          "matched_result_auction_date": "2026-12-21"
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-21T15:26:53Z"
+    "last_dry_run_at": "2026-12-21T16:20:31Z"
   },
   "page_last_updated": null
 }
