@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-22T17:08:30Z",
+  "updated_at": "2026-12-22T17:52:53Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -701,7 +701,7 @@
           "tenor": "364",
           "auction_date": "2026-12-17",
           "issue_date": "2026-12-22",
-          "maturity_date": "2021-12-21",
+          "maturity_date": "2027-12-21",
           "required_amount_mio": "90000.0",
           "submitted_amount_mio": "113409.75",
           "accepted_amount_mio": "22666.15",
@@ -1661,10 +1661,31 @@
             "maturity_date": "2021-12-21"
           }
         }
+      },
+      "1d7c568fa4313c14f75c068e455672f78e5a4562b158e53d329fd08512e734e0": {
+        "event_type": "Updated",
+        "product_key": "t_bills",
+        "identity": "EGT9980LCR16|2026-12-17",
+        "previewed_at": "2026-12-22T17:52:53Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT9980LCR16",
+          "auction_date": "2026-12-17",
+          "changed_fields": [
+            "maturity_date"
+          ],
+          "previous_values": {
+            "maturity_date": "2021-12-21"
+          },
+          "current_values": {
+            "maturity_date": "2027-12-21"
+          }
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-22T17:08:30Z"
+    "last_dry_run_at": "2026-12-22T17:52:53Z"
   },
-  "page_last_updated": null
+  "page_last_updated": "20 Dec 2026"
 }
