@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-22T05:28:29Z",
+  "updated_at": "2026-12-22T06:20:53Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -852,10 +852,11 @@
           "return_rate": null,
           "return_formula": null,
           "reopening_candidate": true,
-          "status": "Awaiting Results",
+          "status": "Published",
           "reopening_previous_result_date": "2026-12-14",
           "reopening_evidence": null,
-          "issue_date_conflict_reported": "2022-12-22"
+          "issue_date_conflict_reported": "2022-12-22",
+          "matched_result_auction_date": "2026-12-21"
         },
         {
           "isin": "EGBGR07431F2",
@@ -966,6 +967,27 @@
           "accepted_weighted_avg_yield": "24.788",
           "submitted_number_of_bids": "22",
           "accepted_number_of_bids": "11",
+          "coupon": "24.788",
+          "benchmark": null,
+          "spread": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "return_formula": null
+        },
+        {
+          "isin": "EGBGR07431F2",
+          "tenor": "3",
+          "auction_date": "2026-12-21",
+          "issue_date": "2026-12-22",
+          "maturity_date": "2029-12-15",
+          "required_amount_mio": "20000.0",
+          "submitted_amount_mio": "25703.62",
+          "accepted_amount_mio": "1595.0",
+          "accepted_min_yield": "24.8",
+          "accepted_max_yield": "24.8",
+          "accepted_weighted_avg_yield": "24.8",
+          "submitted_number_of_bids": "23",
+          "accepted_number_of_bids": "4",
           "coupon": "24.788",
           "benchmark": null,
           "spread": null,
@@ -1605,10 +1627,23 @@
           "auction_round_date": "2021-12-21",
           "matched_result_auction_date": "2021-12-21"
         }
+      },
+      "ed18cf3ae72d75aa7d82515d2c280fa38bcbf83abed5aaa51d4cd09f40337e4c": {
+        "event_type": "Published",
+        "product_key": "bonds_fixed",
+        "identity": "EGBGR07431F2|2026-12-21",
+        "previewed_at": "2026-12-22T06:20:53Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGBGR07431F2",
+          "auction_round_date": "2026-12-21",
+          "matched_result_auction_date": "2026-12-21"
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-22T05:28:29Z"
+    "last_dry_run_at": "2026-12-22T06:20:53Z"
   },
-  "page_last_updated": null
+  "page_last_updated": "20 Dec 2026"
 }
