@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-23T16:23:04Z",
+  "updated_at": "2026-12-23T17:16:03Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -553,6 +553,78 @@
           "announced_amount": "90,000",
           "status_reason": "Auction session date is not confirmed. No cancellation decision can be made.",
           "matched_result_auction_date": "2026-12-20"
+        },
+        {
+          "isin": "EGT9980T6R10",
+          "tenor": "182",
+          "auction_round_date": "2026-12-24",
+          "auction_date": null,
+          "submission_deadline": "2026-12-24",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2027-06-29",
+          "announced_amount_mio": "50000.0",
+          "coupon": null,
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": false,
+          "reopening_evidence": null,
+          "status": "Awaiting Results"
+        },
+        {
+          "isin": "EGT9980SCR19",
+          "tenor": "364",
+          "auction_round_date": "2026-12-24",
+          "auction_date": null,
+          "submission_deadline": "2026-12-24",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2027-12-28",
+          "announced_amount_mio": "80000.0",
+          "coupon": null,
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": false,
+          "reopening_evidence": null,
+          "status": "Awaiting Results"
+        },
+        {
+          "isin": "EGT9980Y3R13",
+          "tenor": "91",
+          "auction_round_date": "2026-12-27",
+          "auction_date": null,
+          "submission_deadline": "2026-12-27",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2027-03-30",
+          "announced_amount_mio": "50000.0",
+          "coupon": null,
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": false,
+          "reopening_evidence": null,
+          "status": "Awaiting Results"
+        },
+        {
+          "isin": "EGT9980S9R19",
+          "tenor": "273",
+          "auction_round_date": "2026-12-27",
+          "auction_date": null,
+          "submission_deadline": "2026-12-27",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2027-09-28",
+          "announced_amount_mio": "80000.0",
+          "coupon": null,
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": false,
+          "reopening_evidence": null,
+          "status": "Awaiting Results"
         }
       ],
       "results": [
@@ -1685,7 +1757,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-23T16:23:04Z"
+    "last_dry_run_at": "2026-12-23T17:16:03Z"
   },
-  "page_last_updated": null
+  "page_last_updated": "2026-12-23"
 }
