@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-23T04:53:51Z",
+  "updated_at": "2026-12-23T05:41:49Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -854,7 +854,7 @@
           "reopening_candidate": true,
           "status": "Published",
           "reopening_previous_result_date": "2026-12-14",
-          "reopening_evidence": "Type (New / Reopening): R",
+          "reopening_evidence": "Type (New / Reopening) R",
           "issue_date_conflict_reported": "2022-12-22",
           "matched_result_auction_date": "2026-12-21"
         },
@@ -1685,7 +1685,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-23T04:53:51Z"
+    "last_dry_run_at": "2026-12-23T05:41:49Z"
   },
   "page_last_updated": null
 }
