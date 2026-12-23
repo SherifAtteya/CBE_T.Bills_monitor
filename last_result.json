@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-23T17:59:30Z",
+  "updated_at": "2026-12-23T18:50:58Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -1757,7 +1757,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-23T17:59:30Z"
+    "last_dry_run_at": "2026-12-23T18:50:58Z"
   },
-  "page_last_updated": "23 Dec 2026"
+  "page_last_updated": "2026-12-23"
 }
