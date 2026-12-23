@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-23T21:02:28Z",
+  "updated_at": "2026-12-23T21:40:52Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -1077,6 +1077,25 @@
           "reopening_evidence": null,
           "status": "Awaiting Results",
           "reopening_previous_result_date": "2021-12-14"
+        },
+        {
+          "isin": "EGBGR07431F2",
+          "tenor": "3",
+          "auction_round_date": "2026-12-28",
+          "auction_date": null,
+          "submission_deadline": "2026-12-28",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2029-12-15",
+          "announced_amount_mio": "20000.0",
+          "coupon": "24.788",
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": true,
+          "reopening_evidence": null,
+          "status": "Awaiting Results",
+          "reopening_previous_result_date": "2026-12-21"
         }
       ],
       "results": [
@@ -1885,7 +1904,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-23T21:02:28Z"
+    "last_dry_run_at": "2026-12-23T21:40:52Z"
   },
-  "page_last_updated": "23 Dec 2026"
+  "page_last_updated": "2026-12-23"
 }
