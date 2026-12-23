@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-23T18:50:58Z",
+  "updated_at": "2026-12-23T19:37:11Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -625,6 +625,78 @@
           "reopening_candidate": false,
           "reopening_evidence": null,
           "status": "Awaiting Results"
+        },
+        {
+          "isin": "EGT9980T6R10",
+          "tenor": "182",
+          "auction_round_date": "2024-12-24",
+          "auction_date": null,
+          "submission_deadline": "2026-12-24",
+          "issue_date": "2029-12-29",
+          "maturity_date": "2027-06-29",
+          "announced_amount_mio": "50000.0",
+          "coupon": null,
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": false,
+          "reopening_evidence": null,
+          "status": "Awaiting Results"
+        },
+        {
+          "isin": "EGT9980SCR19",
+          "tenor": "364",
+          "auction_round_date": "2024-12-24",
+          "auction_date": null,
+          "submission_deadline": "2026-12-24",
+          "issue_date": "2029-12-29",
+          "maturity_date": "2027-12-28",
+          "announced_amount_mio": "80000.0",
+          "coupon": null,
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": false,
+          "reopening_evidence": null,
+          "status": "Awaiting Results"
+        },
+        {
+          "isin": "EGT9980Y3R13",
+          "tenor": "91",
+          "auction_round_date": "2024-12-27",
+          "auction_date": null,
+          "submission_deadline": "2026-12-27",
+          "issue_date": "2029-12-29",
+          "maturity_date": "2027-03-30",
+          "announced_amount_mio": "50000.0",
+          "coupon": null,
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": false,
+          "reopening_evidence": null,
+          "status": "Awaiting Results"
+        },
+        {
+          "isin": "EGT9980S9R19",
+          "tenor": "273",
+          "auction_round_date": "2024-12-27",
+          "auction_date": null,
+          "submission_deadline": "2026-12-27",
+          "issue_date": "2029-12-29",
+          "maturity_date": "2027-09-28",
+          "announced_amount_mio": "80000.0",
+          "coupon": null,
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": false,
+          "reopening_evidence": null,
+          "status": "Awaiting Results"
         }
       ],
       "results": [
@@ -986,6 +1058,25 @@
           "reopening_evidence": null,
           "status": "Awaiting Results",
           "reopening_previous_result_date": "2021-12-14"
+        },
+        {
+          "isin": "EGBGR07431F2",
+          "tenor": "3",
+          "auction_round_date": "2024-12-21",
+          "auction_date": null,
+          "submission_deadline": "2026-12-21",
+          "issue_date": "2026-12-22",
+          "maturity_date": "2029-12-15",
+          "announced_amount_mio": "20000.0",
+          "coupon": "24.788",
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": true,
+          "reopening_evidence": null,
+          "status": "Awaiting Results",
+          "reopening_previous_result_date": "2021-12-14"
         }
       ],
       "results": [
@@ -1153,6 +1244,25 @@
           "reopening_candidate": false,
           "reopening_evidence": null,
           "status": "Awaiting Results"
+        },
+        {
+          "isin": "EGBGR07441V8",
+          "tenor": "1.5",
+          "auction_round_date": "2024-12-21",
+          "auction_date": null,
+          "submission_deadline": "2026-12-21",
+          "issue_date": "2026-12-22",
+          "maturity_date": "2028-06-22",
+          "announced_amount_mio": "5000.0",
+          "coupon": null,
+          "benchmark": "6M T-Bills Max rate",
+          "indicative_spread": "0.5",
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": true,
+          "reopening_evidence": null,
+          "status": "Awaiting Results",
+          "reopening_previous_result_date": "2021-12-21"
         }
       ],
       "results": [
@@ -1383,6 +1493,24 @@
           "auction_round_date": "2021-11-09",
           "auction_date": null,
           "submission_deadline": "2021-11-09",
+          "issue_date": "2026-11-10",
+          "maturity_date": "2029-11-10",
+          "announced_amount_mio": "1000.0",
+          "coupon": null,
+          "benchmark": null,
+          "indicative_spread": null,
+          "return_rate": null,
+          "return_formula": null,
+          "reopening_candidate": false,
+          "reopening_evidence": null,
+          "status": "Awaiting Results"
+        },
+        {
+          "isin": "EGKGU00111F1",
+          "tenor": "3",
+          "auction_round_date": "2024-11-09",
+          "auction_date": null,
+          "submission_deadline": "2026-11-09",
           "issue_date": "2026-11-10",
           "maturity_date": "2029-11-10",
           "announced_amount_mio": "1000.0",
@@ -1757,7 +1885,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-23T18:50:58Z"
+    "last_dry_run_at": "2026-12-23T19:37:11Z"
   },
-  "page_last_updated": "2026-12-23"
+  "page_last_updated": "23 Dec 2026"
 }
