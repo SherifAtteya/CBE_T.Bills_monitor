@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-24T19:13:48Z",
+  "updated_at": "2026-12-24T19:57:21Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -570,7 +570,8 @@
           "return_formula": null,
           "reopening_candidate": false,
           "reopening_evidence": null,
-          "status": "Awaiting Results"
+          "status": "Published",
+          "matched_result_auction_date": "2026-12-24"
         },
         {
           "isin": "EGT9980SCR19",
@@ -588,7 +589,8 @@
           "return_formula": null,
           "reopening_candidate": false,
           "reopening_evidence": null,
-          "status": "Awaiting Results"
+          "status": "Published",
+          "matched_result_auction_date": "2026-12-24"
         },
         {
           "isin": "EGT9980Y3R13",
@@ -917,6 +919,48 @@
           "accepted_weighted_avg_yield": "26.331",
           "submitted_number_of_bids": "539",
           "accepted_number_of_bids": "349",
+          "coupon": null,
+          "benchmark": null,
+          "spread": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "return_formula": null
+        },
+        {
+          "isin": "EGT9980SCR19",
+          "tenor": "364",
+          "auction_date": "2026-12-24",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2027-12-28",
+          "required_amount_mio": "80000.0",
+          "submitted_amount_mio": "289187.1",
+          "accepted_amount_mio": "202365.3",
+          "accepted_min_yield": "26.0",
+          "accepted_max_yield": "26.549",
+          "accepted_weighted_avg_yield": "26.517",
+          "submitted_number_of_bids": "1148",
+          "accepted_number_of_bids": "1041",
+          "coupon": null,
+          "benchmark": null,
+          "spread": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "return_formula": null
+        },
+        {
+          "isin": "EGT9980T6R10",
+          "tenor": "182",
+          "auction_date": "2026-12-24",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2027-06-29",
+          "required_amount_mio": "50000.0",
+          "submitted_amount_mio": "145042.725",
+          "accepted_amount_mio": "57185.175",
+          "accepted_min_yield": "24.499",
+          "accepted_max_yield": "25.891",
+          "accepted_weighted_avg_yield": "25.806",
+          "submitted_number_of_bids": "1346",
+          "accepted_number_of_bids": "1151",
           "coupon": null,
           "benchmark": null,
           "spread": null,
@@ -2030,10 +2074,36 @@
           "auction_round_date": "2021-12-21",
           "matched_result_auction_date": "2021-12-21"
         }
+      },
+      "c6801c16b6b10403e55cdd984d1e15a92a41811515e573c91ba5c2f7248580d6": {
+        "event_type": "Published",
+        "product_key": "t_bills",
+        "identity": "EGT9980T6R10|2026-12-24",
+        "previewed_at": "2026-12-24T19:57:21Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT9980T6R10",
+          "auction_round_date": "2026-12-24",
+          "matched_result_auction_date": "2026-12-24"
+        }
+      },
+      "404b7f1623ca18a00bdb4ddc1fcf8f1a982223a432cd960026607e8b5265b950": {
+        "event_type": "Published",
+        "product_key": "t_bills",
+        "identity": "EGT9980SCR19|2026-12-24",
+        "previewed_at": "2026-12-24T19:57:21Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT9980SCR19",
+          "auction_round_date": "2026-12-24",
+          "matched_result_auction_date": "2026-12-24"
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-24T19:13:48Z"
+    "last_dry_run_at": "2026-12-24T19:57:21Z"
   },
-  "page_last_updated": null
+  "page_last_updated": "24 Dec 2026"
 }
