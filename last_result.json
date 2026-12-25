@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-25T07:40:47Z",
+  "updated_at": "2026-12-25T08:35:14Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -633,7 +633,7 @@
           "tenor": "182",
           "auction_round_date": "2024-12-24",
           "auction_date": null,
-          "submission_deadline": "2026-12-24",
+          "submission_deadline": "2024-12-24",
           "issue_date": "2029-12-29",
           "maturity_date": "2027-06-29",
           "announced_amount_mio": "50000.0",
@@ -651,7 +651,7 @@
           "tenor": "364",
           "auction_round_date": "2024-12-24",
           "auction_date": null,
-          "submission_deadline": "2026-12-24",
+          "submission_deadline": "2024-12-24",
           "issue_date": "2029-12-29",
           "maturity_date": "2027-12-28",
           "announced_amount_mio": "80000.0",
@@ -669,7 +669,7 @@
           "tenor": "91",
           "auction_round_date": "2024-12-27",
           "auction_date": null,
-          "submission_deadline": "2026-12-27",
+          "submission_deadline": "2024-12-27",
           "issue_date": "2029-12-29",
           "maturity_date": "2027-03-30",
           "announced_amount_mio": "50000.0",
@@ -687,7 +687,7 @@
           "tenor": "273",
           "auction_round_date": "2024-12-27",
           "auction_date": null,
-          "submission_deadline": "2026-12-27",
+          "submission_deadline": "2024-12-27",
           "issue_date": "2029-12-29",
           "maturity_date": "2027-09-28",
           "announced_amount_mio": "80000.0",
@@ -1183,7 +1183,7 @@
           "tenor": "3",
           "auction_round_date": "2024-12-28",
           "auction_date": null,
-          "submission_deadline": "2026-12-28",
+          "submission_deadline": "2024-12-28",
           "issue_date": "2029-12-29",
           "maturity_date": "2029-12-15",
           "announced_amount_mio": "20000.0",
@@ -1466,7 +1466,7 @@
           "tenor": "1.5",
           "auction_round_date": "2024-12-28",
           "auction_date": null,
-          "submission_deadline": "2026-12-28",
+          "submission_deadline": "2024-12-28",
           "issue_date": "2029-12-29",
           "maturity_date": "2028-06-22",
           "announced_amount_mio": "5000.0",
@@ -1485,7 +1485,7 @@
           "tenor": "5",
           "auction_round_date": "2024-12-28",
           "auction_date": null,
-          "submission_deadline": "2026-12-28",
+          "submission_deadline": "2024-12-28",
           "issue_date": "2029-12-29",
           "maturity_date": "2031-11-17",
           "announced_amount_mio": "2000.0",
@@ -2484,7 +2484,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-25T07:40:47Z"
+    "last_dry_run_at": "2026-12-25T08:35:14Z"
   },
   "page_last_updated": null
 }
