@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-25T02:36:34Z",
+  "updated_at": "2026-12-25T03:29:01Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -974,8 +974,8 @@
           "accepted_min_yield": "26.0",
           "accepted_max_yield": "26.549",
           "accepted_weighted_avg_yield": "26.517",
-          "submitted_number_of_bids": "1148",
-          "accepted_number_of_bids": "1041",
+          "submitted_number_of_bids": "1148.0",
+          "accepted_number_of_bids": "1041.0",
           "coupon": null,
           "benchmark": null,
           "spread": null,
@@ -995,8 +995,8 @@
           "accepted_min_yield": "24.499",
           "accepted_max_yield": "25.891",
           "accepted_weighted_avg_yield": "25.806",
-          "submitted_number_of_bids": "1346",
-          "accepted_number_of_bids": "1151",
+          "submitted_number_of_bids": "1346.0",
+          "accepted_number_of_bids": "1151.0",
           "coupon": null,
           "benchmark": null,
           "spread": null,
@@ -1287,8 +1287,8 @@
           "accepted_min_yield": "24.8",
           "accepted_max_yield": "24.8",
           "accepted_weighted_avg_yield": "24.8",
-          "submitted_number_of_bids": "23",
-          "accepted_number_of_bids": "4",
+          "submitted_number_of_bids": "23.0",
+          "accepted_number_of_bids": "4.0",
           "coupon": "24.788",
           "benchmark": null,
           "spread": null,
@@ -1622,8 +1622,8 @@
           "accepted_min_yield": "26.45",
           "accepted_max_yield": "26.55",
           "accepted_weighted_avg_yield": "26.5498",
-          "submitted_number_of_bids": "11",
-          "accepted_number_of_bids": "6",
+          "submitted_number_of_bids": "11.0",
+          "accepted_number_of_bids": "6.0",
           "coupon": null,
           "benchmark": "6M T-Bills max rate",
           "spread": "0.4998",
@@ -1702,12 +1702,12 @@
           "tenor_unit": "days",
           "required_amount_mio": "7000.0",
           "submitted_amount_mio": "3819.0",
-          "submitted_number_of_bids": "7",
+          "submitted_number_of_bids": "7.0",
           "submitted_min_yield": 23.0,
           "submitted_max_yield": 28.001,
           "submitted_weighted_avg_yield": 24.908,
           "accepted_amount_mio": "450.0",
-          "accepted_number_of_bids": "3",
+          "accepted_number_of_bids": "3.0",
           "accepted_min_yield": "23.0",
           "accepted_max_yield": "23.1",
           "accepted_weighted_avg_yield": "23.05",
@@ -1806,12 +1806,12 @@
           "tenor_unit": "years",
           "required_amount_mio": "1500.0",
           "submitted_amount_mio": "1817.0",
-          "submitted_number_of_bids": "6",
+          "submitted_number_of_bids": "6.0",
           "submitted_min_yield": 23.1,
           "submitted_max_yield": 28.0,
           "submitted_weighted_avg_yield": 23.698,
           "accepted_amount_mio": "1200.0",
-          "accepted_number_of_bids": "3",
+          "accepted_number_of_bids": "3.0",
           "accepted_min_yield": "23.1",
           "accepted_max_yield": "23.1",
           "accepted_weighted_avg_yield": "23.1",
@@ -2193,10 +2193,154 @@
           "auction_round_date": "2026-12-24",
           "matched_result_auction_date": "2026-12-24"
         }
+      },
+      "f151858a91d359c0dae404f06f26681fe266a966a58e6fc411c12832dad1ce1f": {
+        "event_type": "Updated",
+        "product_key": "t_bills",
+        "identity": "EGT9980SCR19|2026-12-24",
+        "previewed_at": "2026-12-25T03:29:01Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT9980SCR19",
+          "auction_date": "2026-12-24",
+          "changed_fields": [
+            "submitted_number_of_bids",
+            "accepted_number_of_bids"
+          ],
+          "previous_values": {
+            "submitted_number_of_bids": "1148",
+            "accepted_number_of_bids": "1041"
+          },
+          "current_values": {
+            "submitted_number_of_bids": "1148.0",
+            "accepted_number_of_bids": "1041.0"
+          }
+        }
+      },
+      "2c0a1f6767dabcd9587afae8803b6cc0ed8fb261032b5a03b65a28d138fc11bf": {
+        "event_type": "Updated",
+        "product_key": "t_bills",
+        "identity": "EGT9980T6R10|2026-12-24",
+        "previewed_at": "2026-12-25T03:29:01Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT9980T6R10",
+          "auction_date": "2026-12-24",
+          "changed_fields": [
+            "submitted_number_of_bids",
+            "accepted_number_of_bids"
+          ],
+          "previous_values": {
+            "submitted_number_of_bids": "1346",
+            "accepted_number_of_bids": "1151"
+          },
+          "current_values": {
+            "submitted_number_of_bids": "1346.0",
+            "accepted_number_of_bids": "1151.0"
+          }
+        }
+      },
+      "9fa5a1f39ac967ac09c97dc2c2d9ce0dd6cfcea90d2b046c39579766449d7d2d": {
+        "event_type": "Updated",
+        "product_key": "bonds_fixed",
+        "identity": "EGBGR07431F2|2026-12-21",
+        "previewed_at": "2026-12-25T03:29:01Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGBGR07431F2",
+          "auction_date": "2026-12-21",
+          "changed_fields": [
+            "submitted_number_of_bids",
+            "accepted_number_of_bids"
+          ],
+          "previous_values": {
+            "submitted_number_of_bids": "23",
+            "accepted_number_of_bids": "4"
+          },
+          "current_values": {
+            "submitted_number_of_bids": "23.0",
+            "accepted_number_of_bids": "4.0"
+          }
+        }
+      },
+      "e2ba647df5d47b740f9656948f43b1ec9c705331277dc912e247ef23bf21dd09": {
+        "event_type": "Updated",
+        "product_key": "bonds_frn",
+        "identity": "EGBGR07441V8|2026-12-21",
+        "previewed_at": "2026-12-25T03:29:01Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGBGR07441V8",
+          "auction_date": "2026-12-21",
+          "changed_fields": [
+            "submitted_number_of_bids",
+            "accepted_number_of_bids"
+          ],
+          "previous_values": {
+            "submitted_number_of_bids": "11",
+            "accepted_number_of_bids": "6"
+          },
+          "current_values": {
+            "submitted_number_of_bids": "11.0",
+            "accepted_number_of_bids": "6.0"
+          }
+        }
+      },
+      "251be199ab5218bec0346c5e2c87ea143cb39f84d4af485f2f3d9d5c15536112": {
+        "event_type": "Updated",
+        "product_key": "bonds_zero",
+        "identity": "EGBGR06721Z5|2026-03-16",
+        "previewed_at": "2026-12-25T03:29:01Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGBGR06721Z5",
+          "auction_date": "2026-03-16",
+          "changed_fields": [
+            "submitted_number_of_bids",
+            "accepted_number_of_bids"
+          ],
+          "previous_values": {
+            "submitted_number_of_bids": "7",
+            "accepted_number_of_bids": "3"
+          },
+          "current_values": {
+            "submitted_number_of_bids": "7.0",
+            "accepted_number_of_bids": "3.0"
+          }
+        }
+      },
+      "c39ac54e7fc78841bcfd418acd023c450857accbf9a31cb9b042468959c45652": {
+        "event_type": "Updated",
+        "product_key": "sukuk_fixed",
+        "identity": "EGKGU00081F6|2026-06-22",
+        "previewed_at": "2026-12-25T03:29:01Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGKGU00081F6",
+          "auction_date": "2026-06-22",
+          "changed_fields": [
+            "submitted_number_of_bids",
+            "accepted_number_of_bids"
+          ],
+          "previous_values": {
+            "submitted_number_of_bids": "6",
+            "accepted_number_of_bids": "3"
+          },
+          "current_values": {
+            "submitted_number_of_bids": "6.0",
+            "accepted_number_of_bids": "3.0"
+          }
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-25T02:36:34Z"
+    "last_dry_run_at": "2026-12-25T03:29:01Z"
   },
-  "page_last_updated": "24 Dec 2026"
+  "page_last_updated": null
 }
