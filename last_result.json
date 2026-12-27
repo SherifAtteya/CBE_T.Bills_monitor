@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-27T21:48:57Z",
+  "updated_at": "2026-12-27T22:19:57Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -1391,9 +1391,9 @@
           "auction_date": "2021-12-21",
           "issue_date": "2022-12-22",
           "maturity_date": "2029-12-15",
-          "required_amount_mio": "20000",
+          "required_amount_mio": "20000.0",
           "submitted_amount_mio": "25703.62",
-          "accepted_amount_mio": "1595",
+          "accepted_amount_mio": "1595.0",
           "accepted_min_yield": "24.8",
           "accepted_max_yield": "24.8",
           "accepted_weighted_avg_yield": "24.8",
@@ -1726,9 +1726,9 @@
           "auction_date": "2021-12-21",
           "issue_date": "2021-12-22",
           "maturity_date": "2028-06-22",
-          "required_amount_mio": "5000",
+          "required_amount_mio": "5000.0",
           "submitted_amount_mio": "7762.25",
-          "accepted_amount_mio": "4250",
+          "accepted_amount_mio": "4250.0",
           "accepted_min_yield": "26.45",
           "accepted_max_yield": "26.55",
           "accepted_weighted_avg_yield": "26.5498",
@@ -2625,7 +2625,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-27T21:48:57Z"
+    "last_dry_run_at": "2026-12-27T22:19:57Z"
   },
-  "page_last_updated": null
+  "page_last_updated": "2026-12-24"
 }
