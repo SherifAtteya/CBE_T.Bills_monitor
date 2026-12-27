@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-27T19:25:57Z",
+  "updated_at": "2026-12-27T20:00:04Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -1366,7 +1366,7 @@
         },
         {
           "isin": "EGBGR07431F2",
-          "tenor": "3.0",
+          "tenor": "3",
           "auction_date": "2026-12-21",
           "issue_date": "2026-12-22",
           "maturity_date": "2029-12-15",
@@ -1824,7 +1824,7 @@
       "announcements": [
         {
           "isin": "EGKGU00111F1",
-          "tenor": "3.0",
+          "tenor": "3",
           "tenor_unit": "years",
           "announced_amount_mio": "1000.0",
           "issue_date": "2026-11-10",
@@ -1891,7 +1891,7 @@
           "auction_date": "2026-06-22",
           "issue_date": "2026-06-23",
           "maturity_date": "2029-06-16",
-          "tenor": "3.0",
+          "tenor": "3",
           "tenor_unit": "years",
           "required_amount_mio": "1500.0",
           "submitted_amount_mio": "1817.0",
@@ -2625,7 +2625,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-27T19:25:57Z"
+    "last_dry_run_at": "2026-12-27T20:00:04Z"
   },
   "page_last_updated": "24 Dec 2026"
 }
