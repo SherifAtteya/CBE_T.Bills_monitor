@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-28T19:31:48Z",
+  "updated_at": "2026-12-28T20:13:15Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -977,10 +977,10 @@
           "auction_date": "2026-12-24",
           "issue_date": "2026-12-29",
           "maturity_date": "2027-12-28",
-          "required_amount_mio": "80000",
+          "required_amount_mio": "80000.0",
           "submitted_amount_mio": "289187.1",
           "accepted_amount_mio": "202365.3",
-          "accepted_min_yield": "26",
+          "accepted_min_yield": "26.0",
           "accepted_max_yield": "26.549",
           "accepted_weighted_avg_yield": "26.517",
           "submitted_number_of_bids": "1148",
@@ -998,7 +998,7 @@
           "auction_date": "2026-12-24",
           "issue_date": "2026-12-29",
           "maturity_date": "2027-06-29",
-          "required_amount_mio": "50000",
+          "required_amount_mio": "50000.0",
           "submitted_amount_mio": "145042.725",
           "accepted_amount_mio": "57185.175",
           "accepted_min_yield": "24.499",
@@ -1061,7 +1061,7 @@
           "auction_date": "2026-12-27",
           "issue_date": "2026-12-29",
           "maturity_date": "2027-03-30",
-          "required_amount_mio": "50000",
+          "required_amount_mio": "50000.0",
           "submitted_amount_mio": "133170.25",
           "accepted_amount_mio": "76732.725",
           "accepted_min_yield": "24.502",
@@ -1082,10 +1082,10 @@
           "auction_date": "2026-12-27",
           "issue_date": "2026-12-29",
           "maturity_date": "2027-09-28",
-          "required_amount_mio": "80000",
+          "required_amount_mio": "80000.0",
           "submitted_amount_mio": "162294.025",
           "accepted_amount_mio": "86556.525",
-          "accepted_min_yield": "25",
+          "accepted_min_yield": "25.0",
           "accepted_max_yield": "26.289",
           "accepted_weighted_avg_yield": "26.249",
           "submitted_number_of_bids": "480",
@@ -2835,7 +2835,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-28T19:31:48Z"
+    "last_dry_run_at": "2026-12-28T20:13:15Z"
   },
-  "page_last_updated": "27 Dec 2026"
+  "page_last_updated": null
 }
