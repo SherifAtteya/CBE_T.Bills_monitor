@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-29T11:23:14Z",
+  "updated_at": "2026-12-29T12:09:00Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -1701,8 +1701,9 @@
           "return_formula": null,
           "reopening_candidate": true,
           "reopening_evidence": null,
-          "status": "Awaiting Results",
-          "reopening_previous_result_date": "2026-12-21"
+          "status": "Published",
+          "reopening_previous_result_date": "2026-12-21",
+          "matched_result_auction_date": "2026-12-28"
         },
         {
           "isin": "EGBGR07371V7",
@@ -1720,8 +1721,9 @@
           "return_formula": null,
           "reopening_candidate": true,
           "reopening_evidence": null,
-          "status": "Awaiting Results",
-          "reopening_previous_result_date": "2026-12-14"
+          "status": "Published",
+          "reopening_previous_result_date": "2026-12-14",
+          "matched_result_auction_date": "2026-12-28"
         },
         {
           "isin": "EGBGR07441V8",
@@ -1777,7 +1779,7 @@
           "reopening_candidate": true,
           "reopening_evidence": null,
           "status": "Awaiting Results",
-          "reopening_previous_result_date": "2026-12-21"
+          "reopening_previous_result_date": "2026-12-28"
         },
         {
           "isin": "EGBGR07371V7",
@@ -1796,7 +1798,7 @@
           "reopening_candidate": true,
           "reopening_evidence": null,
           "status": "Awaiting Results",
-          "reopening_previous_result_date": "2026-12-14"
+          "reopening_previous_result_date": "2026-12-28"
         },
         {
           "isin": "EGBGR07441V8",
@@ -1952,6 +1954,48 @@
           "coupon_at_issuance": "26.5498",
           "return_rate": null,
           "return_formula": null
+        },
+        {
+          "isin": "EGBGR07441V8",
+          "tenor": "1.5",
+          "auction_date": "2026-12-28",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2028-06-22",
+          "required_amount_mio": "5000.0",
+          "submitted_amount_mio": "6477.25",
+          "accepted_amount_mio": "3400.0",
+          "accepted_min_yield": "26.5498",
+          "accepted_max_yield": "26.55",
+          "accepted_weighted_avg_yield": "26.5499",
+          "submitted_number_of_bids": "10",
+          "accepted_number_of_bids": "3",
+          "coupon": null,
+          "benchmark": "6M T-Bills max rate",
+          "spread": "0.4998",
+          "coupon_at_issuance": "26.5498",
+          "return_rate": null,
+          "return_formula": null
+        },
+        {
+          "isin": "EGBGR07371V7",
+          "tenor": "5",
+          "auction_date": "2026-12-28",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2031-11-17",
+          "required_amount_mio": "2000.0",
+          "submitted_amount_mio": "15350.7",
+          "accepted_amount_mio": "9950.0",
+          "accepted_min_yield": "26.2",
+          "accepted_max_yield": "26.25",
+          "accepted_weighted_avg_yield": "26.225",
+          "submitted_number_of_bids": "12",
+          "accepted_number_of_bids": "4",
+          "coupon": null,
+          "benchmark": "Mid Corridor rate",
+          "spread": "0.46",
+          "coupon_at_issuance": "26.2",
+          "return_rate": null,
+          "return_formula": null
         }
       ]
     },
@@ -2002,12 +2046,12 @@
           "tenor": "688",
           "tenor_unit": "days",
           "required_amount_mio": "7000.0",
-          "submitted_amount_mio": "3819.0",
+          "submitted_amount_mio": "3.819",
           "submitted_number_of_bids": "7",
           "submitted_min_yield": 23.0,
           "submitted_max_yield": 28.001,
           "submitted_weighted_avg_yield": 24.908,
-          "accepted_amount_mio": "450.0",
+          "accepted_amount_mio": "0.45",
           "accepted_number_of_bids": "3",
           "accepted_min_yield": "23.0",
           "accepted_max_yield": "23.1",
@@ -2083,7 +2127,7 @@
           "tenor": "3",
           "auction_round_date": "2024-11-09",
           "auction_date": null,
-          "submission_deadline": "2024-11-09",
+          "submission_deadline": "2026-11-09",
           "issue_date": "2026-11-10",
           "maturity_date": "2029-11-10",
           "announced_amount_mio": "1000.0",
@@ -2956,10 +3000,36 @@
           "auction_round_date": "2026-12-28",
           "matched_result_auction_date": "2026-12-28"
         }
+      },
+      "3edf86be8db102971aa91e021efa4af6f92bd18dce3f682ed26b242f4a2e6b2e": {
+        "event_type": "Published",
+        "product_key": "bonds_frn",
+        "identity": "EGBGR07441V8|2026-12-28",
+        "previewed_at": "2026-12-29T12:09:00Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGBGR07441V8",
+          "auction_round_date": "2026-12-28",
+          "matched_result_auction_date": "2026-12-28"
+        }
+      },
+      "d110c10f764564341e90e6ecb41d42457024d9456c0a3f9ae5272cba6ec65910": {
+        "event_type": "Published",
+        "product_key": "bonds_frn",
+        "identity": "EGBGR07371V7|2026-12-28",
+        "previewed_at": "2026-12-29T12:09:00Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGBGR07371V7",
+          "auction_round_date": "2026-12-28",
+          "matched_result_auction_date": "2026-12-28"
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-29T11:23:14Z"
+    "last_dry_run_at": "2026-12-29T12:09:00Z"
   },
   "page_last_updated": null
 }
