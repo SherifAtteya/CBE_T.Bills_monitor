@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-29T02:54:05Z",
+  "updated_at": "2026-12-29T04:56:08Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -636,7 +636,7 @@
           "tenor": "182",
           "auction_round_date": "2024-12-24",
           "auction_date": null,
-          "submission_deadline": "2026-12-24",
+          "submission_deadline": "2024-12-24",
           "issue_date": "2029-12-29",
           "maturity_date": "2027-06-29",
           "announced_amount_mio": "50000.0",
@@ -655,7 +655,7 @@
           "tenor": "364",
           "auction_round_date": "2024-12-24",
           "auction_date": null,
-          "submission_deadline": "2026-12-24",
+          "submission_deadline": "2024-12-24",
           "issue_date": "2029-12-29",
           "maturity_date": "2027-12-28",
           "announced_amount_mio": "80000.0",
@@ -1380,7 +1380,7 @@
           "tenor": "3",
           "auction_round_date": "2028-12-28",
           "auction_date": null,
-          "submission_deadline": "2026-12-28",
+          "submission_deadline": "2028-12-28",
           "issue_date": "2026-12-29",
           "maturity_date": "2029-12-15",
           "announced_amount_mio": "20000.0",
@@ -1391,8 +1391,9 @@
           "return_formula": null,
           "reopening_candidate": true,
           "reopening_evidence": null,
-          "status": "Awaiting Results",
-          "reopening_previous_result_date": "2026-12-21"
+          "status": "Published",
+          "reopening_previous_result_date": "2026-12-21",
+          "matched_result_auction_date": "2028-12-28"
         },
         {
           "isin": "EGBGR07431F2",
@@ -1527,6 +1528,27 @@
           "accepted_weighted_avg_yield": "24.8",
           "submitted_number_of_bids": "23",
           "accepted_number_of_bids": "4",
+          "coupon": "24.788",
+          "benchmark": null,
+          "spread": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "return_formula": null
+        },
+        {
+          "isin": "EGBGR07431F2",
+          "tenor": "3",
+          "auction_date": "2028-12-28",
+          "issue_date": "2026-12-29",
+          "maturity_date": "2029-12-15",
+          "required_amount_mio": "20000.0",
+          "submitted_amount_mio": "26474.255",
+          "accepted_amount_mio": "11661.255",
+          "accepted_min_yield": "24.7",
+          "accepted_max_yield": "24.8",
+          "accepted_weighted_avg_yield": "24.799",
+          "submitted_number_of_bids": "23",
+          "accepted_number_of_bids": "7",
           "coupon": "24.788",
           "benchmark": null,
           "spread": null,
@@ -1721,7 +1743,7 @@
           "tenor": "1.5",
           "auction_round_date": "2028-12-28",
           "auction_date": null,
-          "submission_deadline": "2026-12-28",
+          "submission_deadline": "2028-12-28",
           "issue_date": "2026-12-29",
           "maturity_date": "2028-06-22",
           "announced_amount_mio": "5000.0",
@@ -1740,7 +1762,7 @@
           "tenor": "5",
           "auction_round_date": "2028-12-28",
           "auction_date": null,
-          "submission_deadline": "2026-12-28",
+          "submission_deadline": "2028-12-28",
           "issue_date": "2026-12-29",
           "maturity_date": "2031-11-17",
           "announced_amount_mio": "2000.0",
@@ -2886,10 +2908,23 @@
           "auction_round_date": "2024-12-21",
           "matched_result_auction_date": "2024-12-21"
         }
+      },
+      "c85f59fb0892d1e2663fa0349fe8adbd2652154cac01353f649fe9c6ec58e522": {
+        "event_type": "Published",
+        "product_key": "bonds_fixed",
+        "identity": "EGBGR07431F2|2028-12-28",
+        "previewed_at": "2026-12-29T04:56:08Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGBGR07431F2",
+          "auction_round_date": "2028-12-28",
+          "matched_result_auction_date": "2028-12-28"
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-29T02:54:05Z"
+    "last_dry_run_at": "2026-12-29T04:56:08Z"
   },
   "page_last_updated": null
 }
