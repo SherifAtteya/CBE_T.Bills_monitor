@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-29T18:09:45Z",
+  "updated_at": "2026-12-29T19:00:08Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -561,7 +561,7 @@
           "auction_date": null,
           "submission_deadline": "2026-12-24",
           "issue_date": "2026-12-29",
-          "maturity_date": "2029-06-29",
+          "maturity_date": "2027-06-29",
           "announced_amount_mio": "50000.0",
           "coupon": null,
           "benchmark": null,
@@ -580,17 +580,18 @@
           "auction_date": null,
           "submission_deadline": "2026-12-24",
           "issue_date": "2026-12-29",
-          "maturity_date": "2028-12-28",
+          "maturity_date": "2027-12-28",
           "announced_amount_mio": "80000.0",
           "coupon": null,
           "benchmark": null,
           "indicative_spread": null,
           "return_rate": null,
           "return_formula": null,
-          "reopening_candidate": false,
+          "reopening_candidate": true,
           "reopening_evidence": null,
           "status": "Published",
-          "matched_result_auction_date": "2026-12-24"
+          "matched_result_auction_date": "2026-12-24",
+          "reopening_previous_result_date": "2024-12-24"
         },
         {
           "isin": "EGT9980Y3R13",
@@ -3098,7 +3099,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-29T18:09:45Z"
+    "last_dry_run_at": "2026-12-29T19:00:08Z"
   },
   "page_last_updated": null
 }
