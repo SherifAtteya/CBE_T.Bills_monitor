@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-30T06:21:17Z",
+  "updated_at": "2026-12-30T07:39:32Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -2115,7 +2115,7 @@
           "isin": "EGBGR06721Z5",
           "tenor": "674",
           "tenor_unit": "days",
-          "announced_amount_mio": "8000",
+          "announced_amount_mio": "8000.0",
           "issue_date": "2026-03-31",
           "maturity_date": "2028-02-03",
           "submission_deadline": "2026-03-30",
@@ -2155,13 +2155,13 @@
           "maturity_date": "2028-02-03",
           "tenor": "688",
           "tenor_unit": "days",
-          "required_amount_mio": "7000",
-          "submitted_amount_mio": "3.819",
+          "required_amount_mio": "7000.0",
+          "submitted_amount_mio": "3819.0",
           "submitted_number_of_bids": "7",
           "submitted_min_yield": 23.0,
           "submitted_max_yield": 28.001,
           "submitted_weighted_avg_yield": 24.908,
-          "accepted_amount_mio": "0.45",
+          "accepted_amount_mio": "450.0",
           "accepted_number_of_bids": "3",
           "accepted_min_yield": "23.0",
           "accepted_max_yield": "23.1",
@@ -2277,13 +2277,13 @@
           "maturity_date": "2029-06-16",
           "tenor": "3",
           "tenor_unit": "years",
-          "required_amount_mio": "1500",
-          "submitted_amount_mio": "1817",
+          "required_amount_mio": "1500.0",
+          "submitted_amount_mio": "1817.0",
           "submitted_number_of_bids": "6",
           "submitted_min_yield": 23.1,
           "submitted_max_yield": 28.0,
           "submitted_weighted_avg_yield": 23.698,
-          "accepted_amount_mio": "1200",
+          "accepted_amount_mio": "1200.0",
           "accepted_number_of_bids": "3",
           "accepted_min_yield": "23.1",
           "accepted_max_yield": "23.1",
@@ -3246,7 +3246,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-30T06:21:17Z"
+    "last_dry_run_at": "2026-12-30T07:39:32Z"
   },
-  "page_last_updated": null
+  "page_last_updated": "28 Dec 2026"
 }
