@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-31T23:15:22Z",
+  "updated_at": "2026-12-31T23:52:24Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -752,7 +752,7 @@
           "auction_date": null,
           "submission_deadline": "2026-12-31",
           "issue_date": "2027-01-05",
-          "maturity_date": "2027-06-07",
+          "maturity_date": "2027-07-06",
           "announced_amount_mio": "60000.0",
           "coupon": null,
           "benchmark": null,
@@ -1507,7 +1507,7 @@
         },
         {
           "isin": "EGBGR07431F2",
-          "tenor": "3",
+          "tenor": "3.0",
           "auction_round_date": "2027-01-04",
           "auction_date": null,
           "submission_deadline": "2027-01-04",
@@ -1669,7 +1669,7 @@
         },
         {
           "isin": "EGBGR07431F2",
-          "tenor": "3",
+          "tenor": "3.0",
           "auction_date": "2026-12-28",
           "issue_date": "2026-12-29",
           "maturity_date": "2029-12-15",
@@ -1974,7 +1974,7 @@
         },
         {
           "isin": "EGBGR07371V7",
-          "tenor": "5",
+          "tenor": "5.0",
           "auction_round_date": "2027-01-04",
           "auction_date": null,
           "submission_deadline": "2027-01-04",
@@ -2256,7 +2256,7 @@
         },
         {
           "isin": "EGBGR07461V6",
-          "tenor": "10",
+          "tenor": "10.0",
           "auction_date": "2026-12-31",
           "issue_date": "2026-12-31",
           "maturity_date": "2036-12-31",
@@ -2358,7 +2358,7 @@
       "announcements": [
         {
           "isin": "EGKGU00111F1",
-          "tenor": "3",
+          "tenor": "3.0",
           "tenor_unit": "years",
           "announced_amount_mio": "1000.0",
           "issue_date": "2026-11-10",
@@ -2443,7 +2443,7 @@
           "auction_date": "2026-06-22",
           "issue_date": "2026-06-23",
           "maturity_date": "2029-06-16",
-          "tenor": "3",
+          "tenor": "3.0",
           "tenor_unit": "years",
           "required_amount_mio": "1500.0",
           "submitted_amount_mio": "1817.0",
@@ -3456,7 +3456,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-31T23:15:22Z"
+    "last_dry_run_at": "2026-12-31T23:52:24Z"
   },
   "page_last_updated": "30 Dec 2026"
 }
