@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-31T02:21:47Z",
+  "updated_at": "2026-12-31T03:15:32Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -752,7 +752,7 @@
           "auction_date": null,
           "submission_deadline": "2026-12-31",
           "issue_date": "2027-01-05",
-          "maturity_date": "2027-07-06",
+          "maturity_date": "2027-06-07",
           "announced_amount_mio": "60000.0",
           "coupon": null,
           "benchmark": null,
@@ -2265,12 +2265,12 @@
           "tenor": "688",
           "tenor_unit": "days",
           "required_amount_mio": "7000.0",
-          "submitted_amount_mio": "3819.0",
+          "submitted_amount_mio": "3.819",
           "submitted_number_of_bids": "7",
           "submitted_min_yield": 23.0,
           "submitted_max_yield": 28.001,
           "submitted_weighted_avg_yield": 24.908,
-          "accepted_amount_mio": "450.0",
+          "accepted_amount_mio": "0.45",
           "accepted_number_of_bids": "3",
           "accepted_min_yield": "23.0",
           "accepted_max_yield": "23.1",
@@ -3397,7 +3397,7 @@
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-31T02:21:47Z"
+    "last_dry_run_at": "2026-12-31T03:15:32Z"
   },
-  "page_last_updated": "30 Dec 2026"
+  "page_last_updated": null
 }
