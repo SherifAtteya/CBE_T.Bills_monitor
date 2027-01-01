@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2026-12-31T23:52:24Z",
+  "updated_at": "2027-01-01T00:34:58Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -761,7 +761,8 @@
           "return_formula": null,
           "reopening_candidate": false,
           "reopening_evidence": null,
-          "status": "Awaiting Results"
+          "status": "Published",
+          "matched_result_auction_date": "2026-12-31"
         },
         {
           "isin": "EGT998041S15",
@@ -779,7 +780,8 @@
           "return_formula": null,
           "reopening_candidate": false,
           "reopening_evidence": null,
-          "status": "Awaiting Results"
+          "status": "Published",
+          "matched_result_auction_date": "2026-12-31"
         },
         {
           "isin": "EGT998064R18",
@@ -1252,6 +1254,48 @@
           "coupon_at_issuance": null,
           "return_rate": null,
           "return_formula": null
+        },
+        {
+          "isin": "EGT998041S15",
+          "tenor": "364",
+          "auction_date": "2026-12-31",
+          "issue_date": "2027-01-05",
+          "maturity_date": "2028-01-04",
+          "required_amount_mio": "90000.0",
+          "submitted_amount_mio": "227902.225",
+          "accepted_amount_mio": "90000.0",
+          "accepted_min_yield": "26.0",
+          "accepted_max_yield": "26.4",
+          "accepted_weighted_avg_yield": "26.376",
+          "submitted_number_of_bids": "1096",
+          "accepted_number_of_bids": "906",
+          "coupon": null,
+          "benchmark": null,
+          "spread": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "return_formula": null
+        },
+        {
+          "isin": "EGT998067R15",
+          "tenor": "182",
+          "auction_date": "2026-12-31",
+          "issue_date": "2027-01-05",
+          "maturity_date": "2027-07-06",
+          "required_amount_mio": "60000.0",
+          "submitted_amount_mio": "179529.775",
+          "accepted_amount_mio": "73963.225",
+          "accepted_min_yield": "25.491",
+          "accepted_max_yield": "25.72",
+          "accepted_weighted_avg_yield": "25.659",
+          "submitted_number_of_bids": "1185",
+          "accepted_number_of_bids": "947",
+          "coupon": null,
+          "benchmark": null,
+          "spread": null,
+          "coupon_at_issuance": null,
+          "return_rate": null,
+          "return_formula": null
         }
       ]
     },
@@ -1507,7 +1551,7 @@
         },
         {
           "isin": "EGBGR07431F2",
-          "tenor": "3.0",
+          "tenor": "3",
           "auction_round_date": "2027-01-04",
           "auction_date": null,
           "submission_deadline": "2027-01-04",
@@ -1669,7 +1713,7 @@
         },
         {
           "isin": "EGBGR07431F2",
-          "tenor": "3.0",
+          "tenor": "3",
           "auction_date": "2026-12-28",
           "issue_date": "2026-12-29",
           "maturity_date": "2029-12-15",
@@ -1974,7 +2018,7 @@
         },
         {
           "isin": "EGBGR07371V7",
-          "tenor": "5.0",
+          "tenor": "5",
           "auction_round_date": "2027-01-04",
           "auction_date": null,
           "submission_deadline": "2027-01-04",
@@ -2256,7 +2300,7 @@
         },
         {
           "isin": "EGBGR07461V6",
-          "tenor": "10.0",
+          "tenor": "10",
           "auction_date": "2026-12-31",
           "issue_date": "2026-12-31",
           "maturity_date": "2036-12-31",
@@ -2358,7 +2402,7 @@
       "announcements": [
         {
           "isin": "EGKGU00111F1",
-          "tenor": "3.0",
+          "tenor": "3",
           "tenor_unit": "years",
           "announced_amount_mio": "1000.0",
           "issue_date": "2026-11-10",
@@ -2443,7 +2487,7 @@
           "auction_date": "2026-06-22",
           "issue_date": "2026-06-23",
           "maturity_date": "2029-06-16",
-          "tenor": "3.0",
+          "tenor": "3",
           "tenor_unit": "years",
           "required_amount_mio": "1500.0",
           "submitted_amount_mio": "1817.0",
@@ -3453,10 +3497,36 @@
             "return_formula": "(Benchmark + Fixed Spread) / (1 – 20%)"
           }
         }
+      },
+      "28922e20c0d1ce56ba04c990b80cfb5d3b71dc65d22e0b50aaf89274b61372cb": {
+        "event_type": "Published",
+        "product_key": "t_bills",
+        "identity": "EGT998067R15|2026-12-31",
+        "previewed_at": "2027-01-01T00:34:58Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT998067R15",
+          "auction_round_date": "2026-12-31",
+          "matched_result_auction_date": "2026-12-31"
+        }
+      },
+      "dae9caaec19bb371dd03df83e0ed3edb40bf3aa87d0e15b0aff8b884e0aa7197": {
+        "event_type": "Published",
+        "product_key": "t_bills",
+        "identity": "EGT998041S15|2026-12-31",
+        "previewed_at": "2027-01-01T00:34:58Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT998041S15",
+          "auction_round_date": "2026-12-31",
+          "matched_result_auction_date": "2026-12-31"
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2026-12-31T23:52:24Z"
+    "last_dry_run_at": "2027-01-01T00:34:58Z"
   },
-  "page_last_updated": "30 Dec 2026"
+  "page_last_updated": "31 Dec 2026"
 }
