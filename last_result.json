@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "created_at": "2026-12-16T23:34:21.522396+00:00",
-  "updated_at": "2027-01-02T03:46:47Z",
+  "updated_at": "2027-01-02T04:31:07Z",
   "legacy_snapshots": [
     {
       "page_accessed": true,
@@ -752,7 +752,7 @@
           "auction_date": null,
           "submission_deadline": "2026-12-31",
           "issue_date": "2027-01-05",
-          "maturity_date": "2027-07-06",
+          "maturity_date": "2027-06-07",
           "announced_amount_mio": "60000.0",
           "coupon": null,
           "benchmark": null,
@@ -1281,7 +1281,7 @@
           "tenor": "182",
           "auction_date": "2026-12-31",
           "issue_date": "2027-01-05",
-          "maturity_date": "2027-07-06",
+          "maturity_date": "2027-06-07",
           "required_amount_mio": "60000.0",
           "submitted_amount_mio": "179529.775",
           "accepted_amount_mio": "73963.225",
@@ -3523,10 +3523,31 @@
           "auction_round_date": "2026-12-31",
           "matched_result_auction_date": "2026-12-31"
         }
+      },
+      "d09c21b0354c788b6333c8fc9c1babfb77085e2f29aa6b20ab84ecf6d6f9f1c4": {
+        "event_type": "Updated",
+        "product_key": "t_bills",
+        "identity": "EGT998067R15|2026-12-31",
+        "previewed_at": "2027-01-02T04:31:07Z",
+        "delivery_status": "NOT_SENT_DRY_RUN",
+        "telegram_sent": false,
+        "payload": {
+          "isin": "EGT998067R15",
+          "auction_date": "2026-12-31",
+          "changed_fields": [
+            "maturity_date"
+          ],
+          "previous_values": {
+            "maturity_date": "2027-07-06"
+          },
+          "current_values": {
+            "maturity_date": "2027-06-07"
+          }
+        }
       }
     },
     "sent_events": {},
-    "last_dry_run_at": "2027-01-02T03:46:47Z"
+    "last_dry_run_at": "2027-01-02T04:31:07Z"
   },
   "page_last_updated": null
 }
